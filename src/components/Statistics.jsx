@@ -10,7 +10,7 @@ function Statistics() {
         const fetchStatistics = async () => {
             try {
                 const response = await fetch(
-                    "http://localhost:5000/api/village/census"
+                    "https://datti-venkayyapeta.onrender.com/api/village/census"
                 );
 
                 if (!response.ok) {

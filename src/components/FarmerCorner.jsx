@@ -17,7 +17,7 @@ function FarmerCorner() {
     const [weatherError, setWeatherError] = useState("");
 
     useEffect(() => {
-        fetch("http://localhost:5000/api/farmers/news")
+        fetch("https://datti-venkayyapeta.onrender.com/api/farmers/news")
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Failed to fetch news");
@@ -36,7 +36,7 @@ function FarmerCorner() {
     }, []);
 
     useEffect(() => {
-        fetch("http://localhost:5000/api/farmers/market-prices")
+        fetch("https://datti-venkayyapeta.onrender.com/api/farmers/market-prices")
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Failed to fetch market prices");
@@ -57,7 +57,7 @@ function FarmerCorner() {
 
     // Fetch village weather
     useEffect(() => {
-        fetch("http://localhost:5000/api/farmers/weather")
+        fetch("https://datti-venkayyapeta.onrender.com/api/farmers/weather")
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Failed to fetch weather");

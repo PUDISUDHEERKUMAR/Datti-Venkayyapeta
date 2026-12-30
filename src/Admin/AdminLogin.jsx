@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import "./adminlogin.css";
 
 const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
+    import.meta.env.VITE_API_URL || "https://datti-venkayyapeta.onrender.com";
 
 function AdminLogin() {
     const [username, setUsername] = useState("");
