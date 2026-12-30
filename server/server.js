@@ -22,21 +22,20 @@ console.log("Jobs router imported successfully");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// ==========================================
-// MIDDLEWARE
-// ==========================================
-
+// Middleware
 app.use(cors());
 app.use(express.json());
 
+// Register routes
 app.use("/api/auth", authRouter);
 app.use("/api/jobs", jobsRouter);
 app.use("/api/village-news", villageNewsRouter);
 app.use("/api/events", eventsRouter);
-console.log("Jobs API registered at /api/jobs");
 app.use("/api/gallery", galleryRouter);
 app.use("/api/students", studentRoutes);
 app.use("/api/contacts", contactRoutes);
+
+console.log("Jobs API registered at /api/jobs");
 
 // Village location: Datti Venkayyapeta, Badangi
 const VILLAGE_LOCATION = {
@@ -44,18 +43,19 @@ const VILLAGE_LOCATION = {
     longitude: 83.4577
 };
 
-// ==========================================
-// HOME ROUTE
-// ==========================================
+// Weather cache
+let weatherCache = null;
+let weatherCacheTime = 0;
+let weatherRequestInProgress = null;
 
+const WEATHER_CACHE_DURATION = 15 * 60 * 1000;
+
+// Home route
 app.get("/", (req, res) => {
     res.send("Mana Ooru Mana Balam Backend is running!");
 });
 
-// ==========================================
-// DATABASE STATUS
-// ==========================================
-
+// Database status
 app.get("/api/db-status", (req, res) => {
     res.json({
         success: mongoose.connection.readyState === 1,
@@ -66,10 +66,7 @@ app.get("/api/db-status", (req, res) => {
     });
 });
 
-// ==========================================
-// FARMER CORNER API
-// ==========================================
-
+// Farmer Corner API
 app.get("/api/farmers", (req, res) => {
     res.json({
         success: true,
@@ -77,10 +74,7 @@ app.get("/api/farmers", (req, res) => {
     });
 });
 
-// ==========================================
-// AGRICULTURE NEWS API
-// ==========================================
-
+// Agriculture news API
 app.get("/api/farmers/news", async (req, res) => {
     console.log("Agriculture news route reached!");
 
@@ -104,10 +98,7 @@ app.get("/api/farmers/news", async (req, res) => {
     }
 });
 
-// ==========================================
-// MARKET PRICES API
-// ==========================================
-
+// Market prices API
 app.get("/api/farmers/market-prices", async (req, res) => {
     console.log("Market prices route reached!");
 
@@ -132,14 +123,40 @@ app.get("/api/farmers/market-prices", async (req, res) => {
     }
 });
 
-// ==========================================
-// WEATHER API
-// ==========================================
-
+// Weather API
 app.get("/api/farmers/weather", async (req, res) => {
     console.log("Weather route reached!");
 
-    try {
+    const now = Date.now();
+
+    // Return cached weather when available
+    if (
+        weatherCache &&
+        now - weatherCacheTime < WEATHER_CACHE_DURATION
+    ) {
+        console.log("Weather served from cache");
+
+        return res.status(200).json(weatherCache);
+    }
+
+    // Prevent simultaneous requests to the weather provider
+    if (weatherRequestInProgress) {
+        try {
+            const data = await weatherRequestInProgress;
+            return res.status(200).json(data);
+        } catch (error) {
+            if (weatherCache) {
+                return res.status(200).json(weatherCache);
+            }
+
+            return res.status(503).json({
+                success: false,
+                message: "Weather service temporarily unavailable"
+            });
+        }
+    }
+
+    weatherRequestInProgress = (async () => {
         const response = await axios.get(
             "https://api.open-meteo.com/v1/forecast",
             {
@@ -175,7 +192,7 @@ app.get("/api/farmers/weather", async (req, res) => {
             }
         );
 
-        res.status(200).json({
+        const weatherData = {
             success: true,
 
             location: {
@@ -187,23 +204,48 @@ app.get("/api/farmers/weather", async (req, res) => {
 
             current: response.data.current,
             daily: response.data.daily
-        });
+        };
+
+        weatherCache = weatherData;
+        weatherCacheTime = Date.now();
+
+        console.log("Weather data updated successfully!");
+
+        return weatherData;
+    })();
+
+    try {
+        const weatherData = await weatherRequestInProgress;
+
+        return res.status(200).json(weatherData);
 
     } catch (error) {
-        console.error("Weather API Error:", error.message);
+        const status = error.response?.status;
 
-        res.status(500).json({
+        console.error(
+            "Weather API Error:",
+            status || error.message
+        );
+
+        if (weatherCache) {
+            console.log("Serving previously cached weather data");
+
+            return res.status(200).json(weatherCache);
+        }
+
+        return res.status(status === 429 ? 503 : 500).json({
             success: false,
-            message: "Unable to fetch weather information",
-            error: error.message
+            message: status === 429
+                ? "Weather service is temporarily rate limited. Please try again later."
+                : "Unable to fetch weather information"
         });
+
+    } finally {
+        weatherRequestInProgress = null;
     }
 });
 
-// ==========================================
-// CENSUS POPULATION API
-// ==========================================
-
+// Census population API
 app.get("/api/village/census", (req, res) => {
     console.log("Census API route reached!");
 
@@ -235,10 +277,7 @@ app.get("/api/village/census", (req, res) => {
     });
 });
 
-// ==========================================
-// 404 HANDLER
-// ==========================================
-
+// 404 handler
 app.use((req, res) => {
     console.log("404 ROUTE:", req.method, req.originalUrl);
 
@@ -249,10 +288,7 @@ app.use((req, res) => {
     });
 });
 
-// ==========================================
-// START SERVER
-// ==========================================
-
+// Start server
 const startServer = async () => {
     try {
         if (!process.env.MONGODB_URI) {
@@ -269,6 +305,7 @@ const startServer = async () => {
             console.log("Mana Ooru Mana Balam Backend");
             console.log(`Server running on port ${PORT}`);
             console.log("Jobs API: /api/jobs");
+            console.log("Weather API: /api/farmers/weather");
             console.log("--------------------------------");
         });
 
