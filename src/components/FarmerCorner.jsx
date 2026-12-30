@@ -2,6 +2,12 @@
 import { useEffect, useState } from "react";
 import "./FarmerCorner.css";
 
+const API_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+const WEATHER_CACHE_KEY = "villageWeatherCache";
+const WEATHER_CACHE_DURATION = 15 * 60 * 1000;
+
 function FarmerCorner() {
     const [news, setNews] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -16,8 +22,9 @@ function FarmerCorner() {
     const [weatherLoading, setWeatherLoading] = useState(true);
     const [weatherError, setWeatherError] = useState("");
 
+    // Agriculture news
     useEffect(() => {
-        fetch("https://datti-venkayyapeta.onrender.com/api/farmers/news")
+        fetch(`${API_URL}/api/farmers/news`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Failed to fetch news");
@@ -35,8 +42,9 @@ function FarmerCorner() {
             });
     }, []);
 
+    // Market prices
     useEffect(() => {
-        fetch("https://datti-venkayyapeta.onrender.com/api/farmers/market-prices")
+        fetch(`${API_URL}/api/farmers/market-prices`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Failed to fetch market prices");
@@ -55,28 +63,150 @@ function FarmerCorner() {
             });
     }, []);
 
-    // Fetch village weather
+    // Village weather directly from Open-Meteo
     useEffect(() => {
-        fetch("https://datti-venkayyapeta.onrender.com/api/farmers/weather")
-            .then((response) => {
-                if (!response.ok) {
-                    throw new Error("Failed to fetch weather");
+        let cancelled = false;
+
+        const fetchWeather = async () => {
+            try {
+                // Check browser cache
+                const cached = localStorage.getItem(WEATHER_CACHE_KEY);
+
+                if (cached) {
+                    try {
+                        const parsed = JSON.parse(cached);
+
+                        if (
+                            parsed.timestamp &&
+                            parsed.data?.current &&
+                            parsed.data?.daily &&
+                            Date.now() - parsed.timestamp < WEATHER_CACHE_DURATION
+                        ) {
+                            if (!cancelled) {
+                                setWeather(parsed.data);
+                                setWeatherLoading(false);
+                            }
+                            return;
+                        }
+                    } catch (cacheError) {
+                        console.error("Weather cache error:", cacheError);
+                    }
                 }
-                return response.json();
-            })
-            .then((data) => {
-                if (!data.success || !data.current || !data.daily) {
+
+                const params = new URLSearchParams({
+                    latitude: "18.4648",
+                    longitude: "83.4577",
+
+                    current: [
+                        "temperature_2m",
+                        "relative_humidity_2m",
+                        "apparent_temperature",
+                        "is_day",
+                        "precipitation",
+                        "rain",
+                        "weather_code",
+                        "wind_speed_10m",
+                        "wind_direction_10m"
+                    ].join(","),
+
+                    daily: [
+                        "weather_code",
+                        "temperature_2m_max",
+                        "temperature_2m_min",
+                        "precipitation_probability_max",
+                        "sunrise",
+                        "sunset"
+                    ].join(","),
+
+                    timezone: "Asia/Kolkata",
+                    forecast_days: "7"
+                });
+
+                const response = await fetch(
+                    `https://api.open-meteo.com/v1/forecast?${params}`
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Weather API failed: ${response.status}`
+                    );
+                }
+
+                const data = await response.json();
+
+                if (!data.current || !data.daily) {
                     throw new Error("Invalid weather response");
                 }
 
-                setWeather(data);
-                setWeatherLoading(false);
-            })
-            .catch((err) => {
+                const weatherData = {
+                    success: true,
+                    location: {
+                        name: "Datti Venkayyapeta",
+                        mandal: "Badangi",
+                        district: "Vizianagaram",
+                        latitude: 18.4648,
+                        longitude: 83.4577
+                    },
+                    current: data.current,
+                    daily: data.daily
+                };
+
+                // Cache successful weather response
+                localStorage.setItem(
+                    WEATHER_CACHE_KEY,
+                    JSON.stringify({
+                        timestamp: Date.now(),
+                        data: weatherData
+                    })
+                );
+
+                if (!cancelled) {
+                    setWeather(weatherData);
+                    setWeatherError("");
+                }
+
+            } catch (err) {
                 console.error("Weather API Error:", err);
-                setWeatherError("వాతావరణ సమాచారాన్ని పొందలేకపోయాము.");
-                setWeatherLoading(false);
-            });
+
+                // Try previously saved weather data
+                const cached = localStorage.getItem(WEATHER_CACHE_KEY);
+
+                if (cached) {
+                    try {
+                        const parsed = JSON.parse(cached);
+
+                        if (
+                            parsed.data?.current &&
+                            parsed.data?.daily &&
+                            !cancelled
+                        ) {
+                            setWeather(parsed.data);
+                            setWeatherError("");
+                            return;
+                        }
+                    } catch (cacheError) {
+                        console.error("Weather cache error:", cacheError);
+                    }
+                }
+
+                if (!cancelled) {
+                    setWeatherError(
+                        "వాతావరణ సమాచారాన్ని పొందలేకపోయాము."
+                    );
+                }
+
+            } finally {
+                if (!cancelled) {
+                    setWeatherLoading(false);
+                }
+            }
+        };
+
+        fetchWeather();
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     const cropNames = {
