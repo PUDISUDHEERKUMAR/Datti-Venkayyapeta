@@ -1,0 +1,156 @@
+
+.news-management {
+    padding: 30px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.news-page-header {
+    margin-bottom: 25px;
+}
+
+.news-page-header h1 {
+    color: #26382e;
+    font-size: 25px;
+    margin-bottom: 7px;
+}
+
+.news-page-header p {
+    color: #89958d;
+    font-size: 14px;
+}
+
+.news-form,
+.news-list {
+    background: #ffffff;
+    border: 1px solid #e9eeea;
+    border-radius: 9px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.news-form h2,
+.news-list h2 {
+    color: #26382e;
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.news-form input,
+.news-form select,
+.news-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 15px;
+    border: 1px solid #dce4de;
+    border-radius: 6px;
+    outline: none;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.news-form input:focus,
+.news-form select:focus,
+.news-form textarea:focus {
+    border-color: #218447;
+}
+
+.news-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.news-form-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.news-form-actions button,
+.news-actions button {
+    padding: 10px 17px;
+    border: none;
+    border-radius: 5px;
+    background: #218447;
+    color: #ffffff;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.news-form-actions button:hover,
+.news-actions button:hover {
+    background: #176b3a;
+}
+
+.news-form-actions button[type="button"] {
+    background: #e9eeea;
+    color: #405449;
+}
+
+.news-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid #edf0ed;
+}
+
+.news-item:last-child {
+    border-bottom: none;
+}
+
+.news-item h3 {
+    color: #26382e;
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.news-item p {
+    color: #7b8980;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.news-item span {
+    display: inline-block;
+    color: #218447;
+    background: #eaf3ed;
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.news-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.news-actions button:last-child {
+    background: #c94b4b;
+}
+
+.news-actions button:last-child:hover {
+    background: #a83232;
+}
+
+.news-list > p {
+    color: #89958d;
+    font-size: 14px;
+}
+
+@media (max-width: 650px) {
+    .news-management {
+        padding: 20px 15px;
+    }
+
+    .news-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .news-actions {
+        width: 100%;
+    }
+}
