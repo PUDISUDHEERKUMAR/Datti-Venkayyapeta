@@ -94,12 +94,12 @@ function StudentAchievements() {
                     {governmentAchievers.length > 0 && (
                         <div className="achievement-section">
                             <h3 className="achievement-section-title">
-                                Government Achievers
+                                Government Job Holders
                             </h3>
 
                             <p className="achievement-section-description">
                                 Celebrating our villagers serving in government
-                                departments and public sector organisations.
+                                departments
                             </p>
 
                             {renderAchievementCards(governmentAchievers)}
@@ -110,12 +110,12 @@ function StudentAchievements() {
                     {otherAchievers.length > 0 && (
                         <div className="achievement-section">
                             <h3 className="achievement-section-title">
-                                Other Achievers
+                                Achievers
                             </h3>
 
                             <p className="achievement-section-description">
                                 Recognising excellence in education, sports,
-                                business and other fields.
+                                and other fields.
                             </p>
 
                             {renderAchievementCards(otherAchievers)}
