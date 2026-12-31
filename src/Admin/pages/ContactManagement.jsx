@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { logActivity } from "../../utils/activityLogger";
 import "./contactmanagement.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://datti-venkayyapeta.onrender.com";
+const API_URL =
+    import.meta.env.VITE_API_URL ||
+    "https://datti-venkayyapeta.onrender.com";
 
 function ContactManagement() {
     const [contacts, setContacts] = useState([]);
@@ -21,31 +23,51 @@ function ContactManagement() {
         "Content-Type": "application/json"
     });
 
-    const loadContacts = async () => {
-        try {
-            const response = await fetch(`${API_URL}/api/contacts/admin/all`, {
-                headers: getHeaders()
-            });
-
-            const data = await response.json();
-
-            if (!response.ok || !data.success) {
-                throw new Error(data.message || "Unable to load contacts");
-            }
-
-            setContacts(data.contacts || []);
-        } catch (error) {
-            console.error("Unable to load contacts:", error);
-            alert(error.message);
-        } finally {
-            setLoading(false);
-        }
-    };
-
+    // LOAD CONTACTS
     useEffect(() => {
-        loadContacts();
+        let isMounted = true;
+
+        async function fetchContacts() {
+            try {
+                const response = await fetch(
+                    `${API_URL}/api/contacts/admin/all`,
+                    {
+                        headers: getHeaders()
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to load contacts"
+                    );
+                }
+
+                if (isMounted) {
+                    setContacts(data.contacts || []);
+                }
+            } catch (error) {
+                console.error("Unable to load contacts:", error);
+
+                if (isMounted) {
+                    alert(error.message);
+                }
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        fetchContacts();
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
+    // RESET FORM
     function resetForm() {
         setName("");
         setService("");
@@ -54,10 +76,41 @@ function ContactManagement() {
         setEditingId(null);
     }
 
+    // RELOAD CONTACTS AFTER ADMIN ACTIONS
+    async function loadContacts() {
+        try {
+            const response = await fetch(
+                `${API_URL}/api/contacts/admin/all`,
+                {
+                    headers: getHeaders()
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to load contacts"
+                );
+            }
+
+            setContacts(data.contacts || []);
+        } catch (error) {
+            console.error("Unable to load contacts:", error);
+            alert(error.message);
+        }
+    }
+
+    // ADD / UPDATE CONTACT
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!name.trim() || !service || !phone.trim() || !address.trim()) {
+        if (
+            !name.trim() ||
+            !service ||
+            !phone.trim() ||
+            !address.trim()
+        ) {
             alert("Please fill in all fields.");
             return;
         }
@@ -90,14 +143,24 @@ function ContactManagement() {
             const data = await response.json();
 
             if (!response.ok || !data.success) {
-                throw new Error(data.message || "Unable to save contact");
+                throw new Error(
+                    data.message || "Unable to save contact"
+                );
             }
 
             if (editingId) {
-                logActivity("Emergency Contact Updated", data.contact.name);
+                logActivity(
+                    "Emergency Contact Updated",
+                    data.contact.name
+                );
+
                 alert("Contact updated successfully.");
             } else {
-                logActivity("Emergency Contact Added", data.contact.name);
+                logActivity(
+                    "Emergency Contact Added",
+                    data.contact.name
+                );
+
                 alert("Contact added successfully.");
             }
 
@@ -112,6 +175,7 @@ function ContactManagement() {
         }
     };
 
+    // EDIT CONTACT
     const handleEdit = (contact) => {
         setName(contact.name);
         setService(contact.service);
@@ -120,12 +184,19 @@ function ContactManagement() {
         setEditingId(contact._id);
     };
 
+    // DELETE CONTACT
     const handleDelete = async (id) => {
-        const contact = contacts.find((item) => item._id === id);
+        const contact = contacts.find(
+            (item) => item._id === id
+        );
 
         if (!contact) return;
 
-        if (!window.confirm("Are you sure you want to delete this contact?")) {
+        if (
+            !window.confirm(
+                "Are you sure you want to delete this contact?"
+            )
+        ) {
             return;
         }
 
@@ -141,16 +212,22 @@ function ContactManagement() {
             const data = await response.json();
 
             if (!response.ok || !data.success) {
-                throw new Error(data.message || "Unable to delete contact");
+                throw new Error(
+                    data.message || "Unable to delete contact"
+                );
             }
 
-            logActivity("Emergency Contact Deleted", contact.name);
+            logActivity(
+                "Emergency Contact Deleted",
+                contact.name
+            );
 
             if (editingId === id) {
                 resetForm();
             }
 
             await loadContacts();
+
             alert("Contact deleted successfully.");
 
         } catch (error) {
@@ -159,13 +236,18 @@ function ContactManagement() {
         }
     };
 
+    // PUBLISH / UNPUBLISH CONTACT
     const toggleStatus = async (id) => {
-        const contact = contacts.find((item) => item._id === id);
+        const contact = contacts.find(
+            (item) => item._id === id
+        );
 
         if (!contact) return;
 
         const newStatus =
-            contact.status === "Published" ? "Draft" : "Published";
+            contact.status === "Published"
+                ? "Draft"
+                : "Published";
 
         try {
             const response = await fetch(
@@ -173,14 +255,18 @@ function ContactManagement() {
                 {
                     method: "PATCH",
                     headers: getHeaders(),
-                    body: JSON.stringify({ status: newStatus })
+                    body: JSON.stringify({
+                        status: newStatus
+                    })
                 }
             );
 
             const data = await response.json();
 
             if (!response.ok || !data.success) {
-                throw new Error(data.message || "Unable to update status");
+                throw new Error(
+                    data.message || "Unable to update status"
+                );
             }
 
             logActivity(
@@ -203,12 +289,18 @@ function ContactManagement() {
 
             <div className="admin-welcome">
                 <h1>Emergency Contacts Management</h1>
-                <p>Manage important village emergency and service contacts.</p>
+                <p>
+                    Manage important village emergency and service contacts.
+                </p>
             </div>
 
             <div className="contact-form-section">
 
-                <h2>{editingId ? "Edit Contact" : "Add New Contact"}</h2>
+                <h2>
+                    {editingId
+                        ? "Edit Contact"
+                        : "Add New Contact"}
+                </h2>
 
                 <form onSubmit={handleSubmit}>
 
@@ -219,7 +311,9 @@ function ContactManagement() {
                             <input
                                 type="text"
                                 value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                onChange={(e) =>
+                                    setName(e.target.value)
+                                }
                                 placeholder="Enter contact name"
                                 required
                             />
@@ -229,17 +323,35 @@ function ContactManagement() {
                             <label>Department / Service</label>
                             <select
                                 value={service}
-                                onChange={(e) => setService(e.target.value)}
+                                onChange={(e) =>
+                                    setService(e.target.value)
+                                }
                                 required
                             >
-                                <option value="">Select service</option>
-                                <option value="Police">Police</option>
-                                <option value="Ambulance">Ambulance</option>
-                                <option value="Fire Service">Fire Service</option>
-                                <option value="Hospital">Hospital</option>
-                                <option value="Village Administration">Village Administration</option>
-                                <option value="Electricity">Electricity</option>
-                                <option value="Other">Other</option>
+                                <option value="">
+                                    Select service
+                                </option>
+                                <option value="Police">
+                                    Police
+                                </option>
+                                <option value="Ambulance">
+                                    Ambulance
+                                </option>
+                                <option value="Fire Service">
+                                    Fire Service
+                                </option>
+                                <option value="Hospital">
+                                    Hospital
+                                </option>
+                                <option value="Village Administration">
+                                    Village Administration
+                                </option>
+                                <option value="Electricity">
+                                    Electricity
+                                </option>
+                                <option value="Other">
+                                    Other
+                                </option>
                             </select>
                         </div>
 
@@ -248,7 +360,9 @@ function ContactManagement() {
                             <input
                                 type="tel"
                                 value={phone}
-                                onChange={(e) => setPhone(e.target.value)}
+                                onChange={(e) =>
+                                    setPhone(e.target.value)
+                                }
                                 placeholder="Enter 10-digit mobile number"
                                 maxLength="10"
                                 required
@@ -260,7 +374,9 @@ function ContactManagement() {
                             <input
                                 type="text"
                                 value={address}
-                                onChange={(e) => setAddress(e.target.value)}
+                                onChange={(e) =>
+                                    setAddress(e.target.value)
+                                }
                                 placeholder="Enter address"
                                 required
                             />
@@ -270,7 +386,10 @@ function ContactManagement() {
 
                     <div className="contact-form-actions">
 
-                        <button type="submit" disabled={saving}>
+                        <button
+                            type="submit"
+                            disabled={saving}
+                        >
                             {saving
                                 ? "Saving..."
                                 : editingId
@@ -279,7 +398,10 @@ function ContactManagement() {
                         </button>
 
                         {editingId && (
-                            <button type="button" onClick={resetForm}>
+                            <button
+                                type="button"
+                                onClick={resetForm}
+                            >
                                 Cancel
                             </button>
                         )}
@@ -291,7 +413,9 @@ function ContactManagement() {
 
             <div className="contact-list-section">
 
-                <h2>All Contacts ({contacts.length})</h2>
+                <h2>
+                    All Contacts ({contacts.length})
+                </h2>
 
                 {loading ? (
                     <p>Loading contacts...</p>
@@ -300,7 +424,9 @@ function ContactManagement() {
                     <div className="contact-empty">
                         <i className="fa-solid fa-phone-volume"></i>
                         <h3>No Contacts Available</h3>
-                        <p>Add an emergency contact using the form above.</p>
+                        <p>
+                            Add an emergency contact using the form above.
+                        </p>
                     </div>
 
                 ) : (
@@ -309,25 +435,33 @@ function ContactManagement() {
 
                         {contacts.map((contact) => (
 
-                            <div className="contact-card" key={contact._id}>
+                            <div
+                                className="contact-card"
+                                key={contact._id}
+                            >
 
                                 <div className="contact-card-info">
 
                                     <h3>{contact.name}</h3>
 
                                     <p>
-                                        <strong>Service:</strong> {contact.service}
+                                        <strong>Service:</strong>{" "}
+                                        {contact.service}
                                     </p>
 
                                     <p>
-                                        <strong>Phone:</strong> {contact.phone}
+                                        <strong>Phone:</strong>{" "}
+                                        {contact.phone}
                                     </p>
 
                                     <p>
-                                        <strong>Address:</strong> {contact.address}
+                                        <strong>Address:</strong>{" "}
+                                        {contact.address}
                                     </p>
 
-                                    <span className={`contact-status ${contact.status.toLowerCase()}`}>
+                                    <span
+                                        className={`contact-status ${contact.status.toLowerCase()}`}
+                                    >
                                         {contact.status}
                                     </span>
 
@@ -335,17 +469,29 @@ function ContactManagement() {
 
                                 <div className="contact-card-actions">
 
-                                    <button onClick={() => handleEdit(contact)}>
+                                    <button
+                                        onClick={() =>
+                                            handleEdit(contact)
+                                        }
+                                    >
                                         Edit
                                     </button>
 
-                                    <button onClick={() => toggleStatus(contact._id)}>
+                                    <button
+                                        onClick={() =>
+                                            toggleStatus(contact._id)
+                                        }
+                                    >
                                         {contact.status === "Published"
                                             ? "Unpublish"
                                             : "Publish"}
                                     </button>
 
-                                    <button onClick={() => handleDelete(contact._id)}>
+                                    <button
+                                        onClick={() =>
+                                            handleDelete(contact._id)
+                                        }
+                                    >
                                         Delete
                                     </button>
 

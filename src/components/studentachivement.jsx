@@ -1,7 +1,9 @@
 
 import { useEffect, useState } from "react";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://datti-venkayyapeta.onrender.com";
+const API_URL =
+    import.meta.env.VITE_API_URL ||
+    "https://datti-venkayyapeta.onrender.com";
 
 function StudentAchievements() {
     const [students, setStudents] = useState([]);
@@ -14,12 +16,17 @@ function StudentAchievements() {
                 const data = await response.json();
 
                 if (!response.ok || !data.success) {
-                    throw new Error(data.message || "Unable to load achievements");
+                    throw new Error(
+                        data.message || "Unable to load achievements"
+                    );
                 }
 
                 setStudents(data.students || []);
             } catch (error) {
-                console.error("Unable to load achievements:", error);
+                console.error(
+                    "Unable to load achievements:",
+                    error
+                );
                 setStudents([]);
             } finally {
                 setLoading(false);
@@ -30,10 +37,14 @@ function StudentAchievements() {
     }, []);
 
     return (
-        <section className="student-achievements" id="village-achievements">
+        <section
+            className="student-achievements"
+            id="village-achievements"
+        >
             <h2>Village Achievements</h2>
+
             <p>
-                Celebrating the success and achievements of our village students
+                Celebrating the success and achievements of our village people
             </p>
 
             {loading ? (
@@ -43,14 +54,28 @@ function StudentAchievements() {
             ) : (
                 <div className="achievement-grid">
                     {students.map((student) => (
-                        <div className="achievement-card" key={student._id}>
+                        <div
+                            className="achievement-card"
+                            key={student._id}
+                        >
                             {student.photoUrl && (
-                                <img src={student.photoUrl} alt={student.name} />
+                                <div className="achievement-image">
+                                    <img
+                                        src={student.photoUrl}
+                                        alt={student.name}
+                                    />
+                                </div>
                             )}
+
                             <div className="achievement-info">
                                 <h3>{student.name}</h3>
+
                                 <h4>{student.achievement}</h4>
-                                <p>{student.description}</p>
+
+                                <div className="achievement-description">
+                                    <p>{student.description}</p>
+                                </div>
+
                                 <span>{student.category}</span>
                             </div>
                         </div>
