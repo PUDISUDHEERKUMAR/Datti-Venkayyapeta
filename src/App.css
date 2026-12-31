@@ -1112,3 +1112,54 @@ nav {
         font-size: 10px;
     }
 }
+/* UPCOMING EVENTS - SPACING UPDATE */
+
+.upcoming-events {
+    padding: 55px 6%;
+}
+
+.events-grid {
+    gap: 20px;
+    padding: 10px 2px 24px;
+}
+
+.event-card {
+    flex: 0 0 340px;
+    padding: 26px 24px;
+    border-radius: 12px;
+}
+
+.event-card h3 {
+    font-size: 20px;
+    line-height: 1.4;
+    margin-bottom: 18px;
+    color: var(--village-forest);
+}
+
+.event-card p {
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.event-card strong {
+    display: inline-block;
+    min-width: 82px;
+    color: var(--village-forest);
+}
+
+.event-card p:last-child {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--village-border);
+}
+
+/* MOBILE EVENTS */
+
+@media (max-width: 600px) {
+    .event-card {
+        flex: 0 0 88%;
+        padding: 22px 18px;
+    }
+}
