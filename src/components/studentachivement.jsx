@@ -23,10 +23,7 @@ function StudentAchievements() {
 
                 setStudents(data.students || []);
             } catch (error) {
-                console.error(
-                    "Unable to load achievements:",
-                    error
-                );
+                console.error("Unable to load achievements:", error);
                 setStudents([]);
             } finally {
                 setLoading(false);
@@ -35,6 +32,46 @@ function StudentAchievements() {
 
         loadStudents();
     }, []);
+
+    // Separate government jobs from all other achievements
+    const governmentAchievers = students.filter((student) =>
+        student.category?.toLowerCase().includes("government job")
+    );
+
+    const otherAchievers = students.filter(
+        (student) =>
+            !student.category?.toLowerCase().includes("government job")
+    );
+
+    // Reusable achievement card
+    const renderAchievementCards = (achievers) => (
+        <div className="achievement-grid">
+            {achievers.map((student) => (
+                <div className="achievement-card" key={student._id}>
+                    {student.photoUrl && (
+                        <div className="achievement-image">
+                            <img
+                                src={student.photoUrl}
+                                alt={student.name}
+                            />
+                        </div>
+                    )}
+
+                    <div className="achievement-info">
+                        <h3>{student.name}</h3>
+
+                        <h4>{student.achievement}</h4>
+
+                        <div className="achievement-description">
+                            <p>{student.description}</p>
+                        </div>
+
+                        <span>{student.category}</span>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
 
     return (
         <section
@@ -52,35 +89,39 @@ function StudentAchievements() {
             ) : students.length === 0 ? (
                 <p>No village achievements available yet.</p>
             ) : (
-                <div className="achievement-grid">
-                    {students.map((student) => (
-                        <div
-                            className="achievement-card"
-                            key={student._id}
-                        >
-                            {student.photoUrl && (
-                                <div className="achievement-image">
-                                    <img
-                                        src={student.photoUrl}
-                                        alt={student.name}
-                                    />
-                                </div>
-                            )}
+                <>
+                    {/* Government Achievers */}
+                    {governmentAchievers.length > 0 && (
+                        <div className="achievement-section">
+                            <h3 className="achievement-section-title">
+                                Government Achievers
+                            </h3>
 
-                            <div className="achievement-info">
-                                <h3>{student.name}</h3>
+                            <p className="achievement-section-description">
+                                Celebrating our villagers serving in government
+                                departments and public sector organisations.
+                            </p>
 
-                                <h4>{student.achievement}</h4>
-
-                                <div className="achievement-description">
-                                    <p>{student.description}</p>
-                                </div>
-
-                                <span>{student.category}</span>
-                            </div>
+                            {renderAchievementCards(governmentAchievers)}
                         </div>
-                    ))}
-                </div>
+                    )}
+
+                    {/* Other Achievers */}
+                    {otherAchievers.length > 0 && (
+                        <div className="achievement-section">
+                            <h3 className="achievement-section-title">
+                                Other Achievers
+                            </h3>
+
+                            <p className="achievement-section-description">
+                                Recognising excellence in education, sports,
+                                business and other fields.
+                            </p>
+
+                            {renderAchievementCards(otherAchievers)}
+                        </div>
+                    )}
+                </>
             )}
         </section>
     );

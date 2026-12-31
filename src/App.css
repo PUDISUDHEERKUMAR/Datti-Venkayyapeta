@@ -1235,3 +1235,39 @@ nav {
         padding: 22px 18px;
     }
 }
+
+/* ACHIEVEMENT SUBSECTIONS */
+
+.achievement-section {
+    width: 100%;
+    margin-top: 30px;
+    text-align: left;
+}
+
+.achievement-section-title {
+    color: var(--village-forest);
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.achievement-section-description {
+    color: var(--village-muted);
+    font-size: 14px;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .achievement-section {
+        margin-top: 25px;
+    }
+
+    .achievement-section-title {
+        font-size: 20px;
+    }
+
+    .achievement-section-description {
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+}
