@@ -96,7 +96,7 @@ function GlobalSearch() {
                 `${API_URL}/api/village-news`,
                 `${API_URL}/api/events`,
                 `${API_URL}/api/students`,
-                `${API_URL}/api/gallery`,
+                `${API_URL}/api/gallery/events`,
                 `${API_URL}/api/contacts`
             ];
 
@@ -118,7 +118,7 @@ function GlobalSearch() {
                 const news = responses[0].news || [];
                 const events = responses[1].events || [];
                 const students = responses[2].students || [];
-                const gallery = responses[3].photos || [];
+                const gallery = responses[3].events || [];
                 const contacts = responses[4].contacts || [];
 
                 const searchItems = [
@@ -127,7 +127,7 @@ function GlobalSearch() {
                         id: `news-${item._id}`,
                         title: item.title || "Village News",
                         subtitle: `Village News • ${item.category || "General"}`,
-                        target: "latest-news",
+                        route: "/news",
                         searchText: makeSearchText(
                             item.title,
                             item.description,
@@ -142,7 +142,7 @@ function GlobalSearch() {
                         id: `event-${item._id}`,
                         title: item.title || "Village Event",
                         subtitle: `Village Event • ${item.date || ""}`,
-                        target: "upcoming-events",
+                        route: "/events",
                         searchText: makeSearchText(
                             item.title,
                             item.date,
@@ -158,7 +158,7 @@ function GlobalSearch() {
                         id: `student-${item._id}`,
                         title: item.name || "Village Achievement",
                         subtitle: `Village Achievement • ${item.achievement || ""}`,
-                        target: "village-achievements",
+                        route: "/students",
                         searchText: makeSearchText(
                             item.name,
                             item.achievement,
@@ -168,16 +168,16 @@ function GlobalSearch() {
                         )
                     })),
 
-                    // Village Gallery
+                    // Village Gallery Albums
                     ...gallery.map(item => ({
-                        id: `gallery-${item._id}`,
+                        id: `gallery-${item._id || item.slug}`,
                         title: item.title || "Village Gallery",
-                        subtitle: "Village Gallery",
-                        target: "village-gallery",
+                        subtitle: `Gallery Album • ${item.photoCount || 0} photos`,
+                        route: item.slug ? `/gallery/${item.slug}` : "/gallery",
                         searchText: makeSearchText(
                             item.title,
                             item.description,
-                            "gallery photos pictures images ఫోటోలు చిత్రాలు"
+                            "gallery photos pictures images album ఫోటోలు చిత్రాలు"
                         )
                     })),
 
@@ -186,7 +186,7 @@ function GlobalSearch() {
                         id: `contact-${item._id}`,
                         title: item.name || "Emergency Contact",
                         subtitle: `${item.service || "Emergency Help"} • ${item.phone || ""}`,
-                        target: "emergency-contacts",
+                        route: "/contacts",
                         searchText: makeSearchText(
                             item.name,
                             item.service,

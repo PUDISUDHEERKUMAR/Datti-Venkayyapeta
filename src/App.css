@@ -128,8 +128,20 @@ nav {
     transition: color 0.3s;
 }
 
-.nav-option a:hover {
+.nav-option a:hover,
+.nav-option a.active {
     color: #f4d58d;
+}
+
+.site-header nav {
+    gap: clamp(16px, 2.2vw, 32px);
+    padding: 0 3%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.site-header nav::-webkit-scrollbar {
+    display: none;
 }
 
 /* STICKY HEADER */

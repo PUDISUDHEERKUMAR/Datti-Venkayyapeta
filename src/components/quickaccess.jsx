@@ -1,6 +1,4 @@
-
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 
 const services = [
     {
@@ -16,12 +14,27 @@ const services = [
     {
         icon: "fa-graduation-cap",
         title: "Village Achievements",
-        link: "/#village-achievements"
+        link: "/students"
+    },
+    {
+        icon: "fa-images",
+        title: "Village Gallery",
+        link: "/gallery"
+    },
+    {
+        icon: "fa-newspaper",
+        title: "Village News",
+        link: "/news"
     },
     {
         icon: "fa-calendar-days",
         title: "Village Events",
-        link: "/#upcoming-events"
+        link: "/events"
+    },
+    {
+        icon: "fa-phone",
+        title: "Emergency Contacts",
+        link: "/contacts"
     },
     {
         icon: "fa-circle-exclamation",
@@ -31,42 +44,6 @@ const services = [
 ];
 
 function QuickAccess() {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const pendingSection = useRef(null);
-
-    useEffect(() => {
-        if (location.pathname === "/" && pendingSection.current) {
-            const sectionId = pendingSection.current;
-            pendingSection.current = null;
-
-            requestAnimationFrame(() => {
-                document.getElementById(sectionId)?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
-            });
-        }
-    }, [location.pathname]);
-
-    const handleClick = (event, link) => {
-        if (!link.includes("#")) return;
-
-        event.preventDefault();
-
-        const sectionId = link.split("#")[1];
-
-        if (location.pathname !== "/") {
-            pendingSection.current = sectionId;
-            navigate("/");
-        } else {
-            document.getElementById(sectionId)?.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        }
-    };
-
     return (
         <section className="quick-access" id="quick-access">
             <h2>Explore Our Village</h2>
@@ -78,9 +55,8 @@ function QuickAccess() {
                         to={service.link}
                         className="service-card"
                         key={service.title}
-                        onClick={(event) => handleClick(event, service.link)}
                     >
-                        <i className={`fa-solid ${service.icon}`}></i>
+                        <i className={`fa-solid ${service.icon}`} aria-hidden="true"></i>
                         <h3>{service.title}</h3>
                         <span>Explore →</span>
                     </Link>

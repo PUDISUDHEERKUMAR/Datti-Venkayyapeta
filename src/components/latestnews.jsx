@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://datti-venkayyapeta.onrender.com";
 
-function LatestNews() {
+function LatestNews({ showAll = false }) {
     const [news, setNews] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -29,7 +29,7 @@ function LatestNews() {
                         );
                     });
 
-                setNews(publishedNews.slice(0, 5));
+                setNews(showAll ? publishedNews : publishedNews.slice(0, 5));
 
             } catch (error) {
                 console.error("Unable to load village news:", error);
@@ -40,7 +40,7 @@ function LatestNews() {
         }
 
         loadNews();
-    }, []);
+    }, [showAll]);
 
     return (
         <section className="latest-news" id="latest-news">

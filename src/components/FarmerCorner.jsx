@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import "./FarmerCorner.css";
 
 const API_URL =
@@ -574,6 +575,27 @@ function FarmerCorner() {
                         <p>
                             వాతావరణ సమాచారం: Open-Meteo
                         </p>
+
+                        <div style={{ marginTop: "18px" }}>
+                            <Link
+                                to="/farmers/weather"
+                                style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                    padding: "10px 18px",
+                                    borderRadius: "7px",
+                                    background: "#218447",
+                                    color: "#ffffff",
+                                    textDecoration: "none",
+                                    fontWeight: 600,
+                                    fontSize: "14px"
+                                }}
+                            >
+                                <span>పూర్తి వాతావరణ వివరాలు చూడండి</span>
+                                <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </Link>
+                        </div>
                     </>
                 )}
             </section>

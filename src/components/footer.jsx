@@ -1,53 +1,6 @@
-
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 
 function Footer() {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const pendingSection = useRef(null);
-
-    useEffect(() => {
-        if (location.pathname === "/" && pendingSection.current) {
-            const sectionId = pendingSection.current;
-            pendingSection.current = null;
-
-            requestAnimationFrame(() => {
-                document.getElementById(sectionId)?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
-            });
-        }
-    }, [location.pathname]);
-
-    const handleSectionClick = (event, sectionId) => {
-        event.preventDefault();
-
-        if (location.pathname !== "/") {
-            pendingSection.current = sectionId;
-            navigate("/");
-        } else {
-            document.getElementById(sectionId)?.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        }
-    };
-
-    const handleHomeClick = (event) => {
-        event.preventDefault();
-
-        if (location.pathname !== "/") {
-            navigate("/");
-        } else {
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-        }
-    };
-
     return (
         <footer className="footer">
             <div className="footer-content">
@@ -66,33 +19,14 @@ function Footer() {
                 <div className="footer-links">
                     <h3>Quick Links</h3>
 
-                    <a href="/" onClick={handleHomeClick}>Home</a>
-
-                    <a
-                        href="/#latest-news"
-                        onClick={(e) => handleSectionClick(e, "latest-news")}
-                    >
-                        News
-                    </a>
-
+                    <Link to="/">Home</Link>
+                    <Link to="/news">News</Link>
                     <Link to="/jobs">Jobs</Link>
-
-                    <a
-                        href="/#village-gallery"
-                        onClick={(e) => handleSectionClick(e, "village-gallery")}
-                    >
-                        Gallery
-                    </a>
-
-                    <a
-                        href="/#upcoming-events"
-                        onClick={(e) => handleSectionClick(e, "upcoming-events")}
-                    >
-                        Events
-                    </a>
-
+                    <Link to="/students">Students</Link>
+                    <Link to="/gallery">Gallery</Link>
+                    <Link to="/events">Events</Link>
                     <Link to="/farmers">Farmer Corner</Link>
-
+                    <Link to="/contacts">Contacts</Link>
                     <Link to="/report-issue">Report Village Issue</Link>
                 </div>
 
@@ -103,14 +37,14 @@ function Footer() {
                     <p>Andhra Pradesh, India</p>
 
                     <p>
-                        <i className="fa-solid fa-envelope"></i>{" "}
+                        <i className="fa-solid fa-envelope" aria-hidden="true"></i>{" "}
                         <a href="mailto:sudheerkumarpudi@gmail.com">
                             sudheerkumarpudi@gmail.com
                         </a>
                     </p>
 
                     <p>
-                        <i className="fa-solid fa-phone"></i>{" "}
+                        <i className="fa-solid fa-phone" aria-hidden="true"></i>{" "}
                         <a href="tel:+917032637775">
                             +91 7032637775
                         </a>

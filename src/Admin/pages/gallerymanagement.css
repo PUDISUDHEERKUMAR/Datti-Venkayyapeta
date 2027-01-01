@@ -1,6 +1,27 @@
 /* ================================================================
-   GALLERY MANAGEMENT
+   ADMIN GALLERY ALBUMS MANAGEMENT
+   Strictly scoped under .gallery-management-page.
 ================================================================ */
+
+.gallery-management-page .gallery-success-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: var(--adm-radius-sm);
+    background: var(--adm-green-soft);
+    border: 1px solid var(--adm-green-border);
+    color: var(--adm-forest);
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.gallery-management-page .gallery-success-banner i {
+    margin-top: 3px;
+    color: var(--adm-green);
+    flex-shrink: 0;
+}
 
 .gallery-management-page .gallery-form-grid {
     display: grid;
@@ -18,44 +39,121 @@
     font-weight: 400;
 }
 
-.gallery-management-page .gallery-preview {
-    margin-top: 16px;
+/* Cover preview */
+.gallery-management-page .gallery-cover-preview-box {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
     padding: 12px;
     border: 1px solid var(--adm-border);
     border-radius: var(--adm-radius-sm);
     background: var(--adm-cream);
-    display: inline-flex;
-    flex-direction: column;
-    gap: 8px;
-    max-width: 100%;
+    max-width: 520px;
 }
 
 .gallery-management-page .gallery-preview-frame {
-    width: 240px;
-    max-width: 100%;
-    height: 160px;
+    width: 160px;
+    height: 104px;
+    min-width: 160px;
     border-radius: 6px;
     overflow: hidden;
     background: #eef2ec;
     border: 1px solid var(--adm-border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 .gallery-management-page .gallery-preview-frame img {
     display: block;
     width: 100%;
     height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
+    object-fit: cover;
 }
 
-.gallery-management-page .gallery-preview-label {
+.gallery-management-page .gallery-cover-preview-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.gallery-management-page .gallery-cover-preview-meta strong {
+    color: var(--adm-forest);
+    font-size: 13px;
+}
+
+.gallery-management-page .gallery-cover-preview-meta span {
     color: var(--adm-muted);
     font-size: 12px;
-    font-weight: 500;
+    line-height: 1.45;
+}
+
+/* Multi-photo preview & saved album photos */
+.gallery-management-page .gallery-pending-wrap,
+.gallery-management-page .gallery-existing-photos {
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    background: var(--adm-surface-alt);
+}
+
+.gallery-management-page .gallery-sub-label {
+    margin-bottom: 10px;
+    color: var(--adm-forest);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.gallery-management-page .gallery-empty-inline {
+    color: var(--adm-muted);
+    font-size: 13px;
+}
+
+.gallery-management-page .gallery-thumb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+}
+
+.gallery-management-page .gallery-thumb-card {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #eef2ec;
+    border: 1px solid var(--adm-border);
+}
+
+.gallery-management-page .gallery-thumb-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-management-page .gallery-thumb-remove {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(17, 36, 26, 0.78);
+    color: #ffffff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.gallery-management-page .gallery-thumb-remove:hover {
+    background: var(--adm-danger);
+}
+
+.gallery-management-page .gallery-thumb-remove.danger {
+    background: rgba(185, 28, 28, 0.9);
 }
 
 .gallery-management-page .gallery-form-actions {
@@ -67,10 +165,10 @@
     border-top: 1px solid var(--adm-border);
 }
 
-/* Gallery Grid */
+/* Gallery event cards grid */
 .gallery-management-page .gallery-admin-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
     gap: 18px;
 }
 
@@ -91,8 +189,9 @@
 }
 
 .gallery-management-page .gallery-admin-media {
+    position: relative;
     width: 100%;
-    height: 190px;
+    aspect-ratio: 16 / 10;
     background: var(--adm-surface-alt);
     border-bottom: 1px solid var(--adm-border);
     overflow: hidden;
@@ -105,6 +204,26 @@
     height: 100%;
     object-fit: cover;
     object-position: center;
+}
+
+.gallery-management-page .gallery-admin-count-badge {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(23, 76, 53, 0.88);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.gallery-management-page .gallery-admin-count-badge i {
+    color: #f4d58d;
+    font-size: 11px;
 }
 
 .gallery-management-page .gallery-admin-info {
@@ -128,10 +247,19 @@
     flex: 1;
     min-width: 0;
     color: var(--adm-forest);
-    font-size: 15px;
+    font-size: 15.5px;
     font-weight: 700;
     line-height: 1.35;
     overflow-wrap: anywhere;
+}
+
+.gallery-management-page .gallery-admin-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--adm-gold-dark);
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .gallery-management-page .gallery-admin-description {
@@ -139,6 +267,13 @@
     font-size: 13px;
     line-height: 1.5;
     overflow-wrap: anywhere;
+}
+
+.gallery-management-page .gallery-legacy-note {
+    margin-bottom: 16px;
+    color: var(--adm-muted);
+    font-size: 13px;
+    line-height: 1.5;
 }
 
 .gallery-management-page .gallery-card-actions {
@@ -162,6 +297,17 @@
 
     .gallery-management-page .gallery-full-row {
         grid-column: auto;
+    }
+
+    .gallery-management-page .gallery-cover-preview-box {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .gallery-management-page .gallery-preview-frame {
+        width: 100%;
+        min-width: 0;
+        height: 170px;
     }
 
     .gallery-management-page .gallery-admin-grid {
