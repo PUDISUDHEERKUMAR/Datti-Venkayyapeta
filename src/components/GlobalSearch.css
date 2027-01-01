@@ -89,20 +89,30 @@
 
 @media (max-width: 768px) {
     .global-search {
+        order: 3;
         width: 100%;
-        flex: 1 1 100%;
+        flex: 0 0 100%;
     }
 
     .global-search input {
-        padding: 12px 15px;
-        font-size: 14px;
+        height: 38px;
+        padding: 8px 14px;
+        font-size: 13px;
     }
 
     .search-results {
-        max-height: 320px;
+        max-height: 300px;
     }
 
     .search-result {
-        padding: 13px;
+        padding: 11px 13px;
+    }
+}
+
+@media (max-width: 600px) {
+    .global-search input {
+        height: 35px;
+        padding: 7px 12px;
+        font-size: 12.5px;
     }
 }

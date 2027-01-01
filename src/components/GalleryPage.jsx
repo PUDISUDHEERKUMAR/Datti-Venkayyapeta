@@ -92,7 +92,7 @@ function GalleryPage() {
     }, []);
 
     return (
-        <PublicPageShell fallback="/">
+        <PublicPageShell title="Village Gallery" fallback="/">
             <main className="gallery-albums-page">
                 <div className="gallery-page-header">
                     <h1>Village Gallery</h1>

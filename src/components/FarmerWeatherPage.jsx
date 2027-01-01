@@ -181,7 +181,7 @@ function FarmerWeatherPage() {
     }, []);
 
     return (
-        <PublicPageShell fallback="/farmers">
+        <PublicPageShell title="Weather & Climate" fallback="/">
             <div className="farmer-page">
                 <section className="farmer-header">
                     <h1>వాతావరణ &amp; శీతోష్ణస్థితి వివరాలు</h1>

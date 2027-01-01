@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import PublicPageShell from "./PublicPageShell";
 import "./GalleryPages.css";
@@ -25,6 +25,7 @@ function GalleryAlbumPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [lightboxIndex, setLightboxIndex] = useState(null);
+    const touchStartX = useRef(null);
 
     useEffect(() => {
         let active = true;
@@ -129,11 +130,26 @@ function GalleryAlbumPage() {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [lightboxIndex, closeLightbox, showPrev, showNext]);
 
+    const handleTouchStart = (e) => {
+        touchStartX.current = e.touches?.[0]?.clientX ?? null;
+    };
+
+    const handleTouchEnd = (e) => {
+        if (touchStartX.current === null || photos.length <= 1) return;
+        const endX = e.changedTouches?.[0]?.clientX ?? touchStartX.current;
+        const delta = endX - touchStartX.current;
+        touchStartX.current = null;
+        if (Math.abs(delta) >= 45) {
+            if (delta < 0) showNext();
+            else showPrev();
+        }
+    };
+
     const activePhoto =
         lightboxIndex !== null && photos[lightboxIndex] ? photos[lightboxIndex] : null;
 
     return (
-        <PublicPageShell fallback="/gallery">
+        <PublicPageShell title={event?.title || "Gallery Album"} fallback="/gallery">
             <main className="gallery-albums-page">
                 {loading ? (
                     <div className="gallery-state-box">
@@ -238,7 +254,12 @@ function GalleryAlbumPage() {
                         </button>
                     </div>
 
-                    <div className="lightbox-stage" onClick={(e) => e.stopPropagation()}>
+                    <div
+                        className="lightbox-stage"
+                        onClick={(e) => e.stopPropagation()}
+                        onTouchStart={handleTouchStart}
+                        onTouchEnd={handleTouchEnd}
+                    >
                         {photos.length > 1 && (
                             <button
                                 type="button"

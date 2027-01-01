@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import Header from "./header";
-import Navbar from "./Navbar";
-import Footer from "./footer";
-import BackButton from "./BackButton";
+import AppShell from "./AppShell";
 import "./ReportIssue.css";
 
 const API_URL =
@@ -154,17 +151,9 @@ function ReportIssue() {
     };
 
     return (
-        <>
-            <div className="site-header">
-                <Header />
-                <Navbar />
-            </div>
-
+        <AppShell title="Report Village Issue" backFallback="/">
             <main className="report-issue-page">
                 <div className="report-issue-container">
-                    <div style={{ marginBottom: "18px" }}>
-                        <BackButton fallback="/" />
-                    </div>
                     <div className="report-issue-header">
                         <span className="report-privacy-pill">
                             <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
@@ -366,9 +355,7 @@ function ReportIssue() {
                     )}
                 </div>
             </main>
-
-            <Footer />
-        </>
+        </AppShell>
     );
 }
 

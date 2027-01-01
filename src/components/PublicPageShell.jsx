@@ -1,23 +1,12 @@
-import Header from "./header";
-import Navbar from "./Navbar";
-import Footer from "./footer";
-import BackButton from "./BackButton";
+import AppShell from "./AppShell";
 
-function PublicPageShell({ fallback = "/", children }) {
+function PublicPageShell({ title = "", fallback = "/", children }) {
     return (
-        <>
-            <div className="site-header">
-                <Header />
-                <Navbar />
-            </div>
-
+        <AppShell title={title} backFallback={fallback}>
             <div className="public-inner-shell">
-                <BackButton fallback={fallback} />
                 {children}
             </div>
-
-            <Footer />
-        </>
+        </AppShell>
     );
 }
 

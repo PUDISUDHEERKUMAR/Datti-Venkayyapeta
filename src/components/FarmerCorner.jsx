@@ -578,7 +578,7 @@ function FarmerCorner() {
 
                         <div style={{ marginTop: "18px" }}>
                             <Link
-                                to="/farmers/weather"
+                                to="/weather"
                                 style={{
                                     display: "inline-flex",
                                     alignItems: "center",

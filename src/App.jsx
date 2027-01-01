@@ -1,29 +1,26 @@
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 
-// Public components
-import Header from "./components/header";
-import Navbar from "./components/Navbar";
-import Hero from "./components/hero";
-import Statistics from "./components/Statistics";
-import QuickAccess from "./components/quickaccess";
+// App context & shell
+import { InstallProvider } from "./context/InstallContext.jsx";
+import AppShell from "./components/AppShell.jsx";
+import AppHome from "./components/AppHome.jsx";
+import MoreScreen from "./components/MoreScreen.jsx";
+import PublicPageShell from "./components/PublicPageShell.jsx";
+import PWAUpdatePrompt from "./components/PWAUpdatePrompt.jsx";
+
+// Public feature screens
 import LatestNews from "./components/latestnews";
 import UpcomingEvents from "./components/upcomingevent";
 import StudentAchievements from "./components/studentachivement";
 import EmergencyContacts from "./components/emergencycontacts";
-import Footer from "./components/footer";
-import Gallery from "./components/Gallery.jsx";
-import PublicPageShell from "./components/PublicPageShell.jsx";
-
-// Public dedicated pages
 import JobsPage from "./components/JobsPage.jsx";
 import FarmerCorner from "./components/FarmerCorner.jsx";
 import FarmerWeatherPage from "./components/FarmerWeatherPage.jsx";
 import ReportIssue from "./components/ReportIssue.jsx";
 import GalleryPage from "./components/GalleryPage.jsx";
 import GalleryAlbumPage from "./components/GalleryAlbumPage.jsx";
-import PWAUpdatePrompt from "./components/PWAUpdatePrompt.jsx";
 
-// Admin components
+// Admin console
 import AdminDashboard from "./Admin/admindashboard.jsx";
 import AdminLogin from "./Admin/AdminLogin.jsx";
 import AdminLayout from "./Admin/pages/adminlayout.jsx";
@@ -38,32 +35,28 @@ import IssuesManagement from "./Admin/pages/IssuesManagement.jsx";
 
 import "./App.css";
 
-// Public homepage (preserves existing homepage layout & sections)
-function HomePage() {
+// App Home Screen
+function HomeScreen() {
     return (
-        <>
-            <div className="site-header">
-                <Header />
-                <Navbar />
-            </div>
-
-            <Hero />
-            <Statistics />
-            <QuickAccess />
-            <LatestNews />
-            <UpcomingEvents />
-            <StudentAchievements />
-            <Gallery />
-            <EmergencyContacts />
-            <Footer />
-        </>
+        <AppShell isHome>
+            <AppHome />
+        </AppShell>
     );
 }
 
-// Dedicated inner pages reusing existing components cleanly
-function NewsDedicatedPage() {
+// More Menu Screen
+function MoreAppScreen() {
     return (
-        <PublicPageShell fallback="/">
+        <AppShell title="More" backFallback="/">
+            <MoreScreen />
+        </AppShell>
+    );
+}
+
+// Dedicated inner feature screens
+function NewsScreen() {
+    return (
+        <PublicPageShell title="Village News" fallback="/">
             <main className="dedicated-section-page">
                 <LatestNews showAll />
             </main>
@@ -71,9 +64,9 @@ function NewsDedicatedPage() {
     );
 }
 
-function EventsDedicatedPage() {
+function EventsScreen() {
     return (
-        <PublicPageShell fallback="/">
+        <PublicPageShell title="Village Events" fallback="/">
             <main className="dedicated-section-page">
                 <UpcomingEvents />
             </main>
@@ -81,9 +74,9 @@ function EventsDedicatedPage() {
     );
 }
 
-function StudentsDedicatedPage() {
+function StudentsScreen() {
     return (
-        <PublicPageShell fallback="/">
+        <PublicPageShell title="Students & Achievers" fallback="/">
             <main className="dedicated-section-page">
                 <StudentAchievements />
             </main>
@@ -91,9 +84,9 @@ function StudentsDedicatedPage() {
     );
 }
 
-function ContactsDedicatedPage() {
+function ContactsScreen() {
     return (
-        <PublicPageShell fallback="/">
+        <PublicPageShell title="Contact Information" fallback="/">
             <main className="dedicated-section-page">
                 <EmergencyContacts />
             </main>
@@ -101,17 +94,17 @@ function ContactsDedicatedPage() {
     );
 }
 
-function JobsDedicatedPage() {
+function JobsScreen() {
     return (
-        <PublicPageShell fallback="/">
+        <PublicPageShell title="Jobs & Opportunities" fallback="/">
             <JobsPage />
         </PublicPageShell>
     );
 }
 
-function FarmersDedicatedPage() {
+function FarmersScreen() {
     return (
-        <PublicPageShell fallback="/">
+        <PublicPageShell title="Farmer Information" fallback="/">
             <FarmerCorner />
         </PublicPageShell>
     );
@@ -145,28 +138,28 @@ function SuperAdminRoute() {
     );
 }
 
-// Main app routes
 function App() {
     return (
-        <>
+        <InstallProvider>
             <Routes>
-                {/* Public website — dedicated URL for every major section */}
-                <Route path="/" element={<HomePage />} />
-                <Route path="/jobs" element={<JobsDedicatedPage />} />
-                <Route path="/students" element={<StudentsDedicatedPage />} />
+                {/* App-style public screens */}
+                <Route path="/" element={<HomeScreen />} />
+                <Route path="/more" element={<MoreAppScreen />} />
+                <Route path="/news" element={<NewsScreen />} />
+                <Route path="/jobs" element={<JobsScreen />} />
+                <Route path="/students" element={<StudentsScreen />} />
                 <Route path="/gallery" element={<GalleryPage />} />
                 <Route path="/gallery/:eventSlug" element={<GalleryAlbumPage />} />
-                <Route path="/farmers" element={<FarmersDedicatedPage />} />
+                <Route path="/events" element={<EventsScreen />} />
+                <Route path="/farmers" element={<FarmersScreen />} />
+                <Route path="/weather" element={<FarmerWeatherPage />} />
                 <Route path="/farmers/weather" element={<FarmerWeatherPage />} />
-                <Route path="/news" element={<NewsDedicatedPage />} />
-                <Route path="/events" element={<EventsDedicatedPage />} />
-                <Route path="/contacts" element={<ContactsDedicatedPage />} />
                 <Route path="/report-issue" element={<ReportIssue />} />
+                <Route path="/contacts" element={<ContactsScreen />} />
 
-                {/* Admin login */}
+                {/* Admin console */}
                 <Route path="/admin/login" element={<AdminLogin />} />
 
-                {/* Protected admin routes */}
                 <Route element={<ProtectedAdminRoute />}>
                     <Route path="/admin" element={<AdminLayout />}>
                         <Route index element={<AdminDashboard />} />
@@ -183,11 +176,11 @@ function App() {
                     </Route>
                 </Route>
 
-                {/* Unknown routes */}
+                {/* Fallback */}
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             <PWAUpdatePrompt />
-        </>
+        </InstallProvider>
     );
 }
 

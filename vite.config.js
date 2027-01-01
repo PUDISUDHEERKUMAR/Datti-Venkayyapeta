@@ -55,7 +55,7 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,png,svg,jpeg,jpg,webp,ico}'],
-        globIgnores: ['**/downloads/**'],
+        globIgnores: ['**/downloads/**', '**/videos/**'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/downloads\//],
