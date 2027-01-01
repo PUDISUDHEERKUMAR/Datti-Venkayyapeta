@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { logActivity } from "../../utils/activityLogger";
 import "./contactmanagement.css";
@@ -182,6 +181,8 @@ function ContactManagement() {
         setPhone(contact.phone);
         setAddress(contact.address);
         setEditingId(contact._id);
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     // DELETE CONTACT
@@ -285,111 +286,91 @@ function ContactManagement() {
     };
 
     return (
-        <section className="admin-content">
-
-            <div className="admin-welcome">
-                <h1>Emergency Contacts Management</h1>
-                <p>
-                    Manage important village emergency and service contacts.
-                </p>
+        <section className="admin-content contact-management-page">
+            <div className="admin-page-header">
+                <div className="admin-page-header-text">
+                    <h1>Emergency Contacts</h1>
+                    <p>Manage important village emergency and public service contacts.</p>
+                </div>
             </div>
 
-            <div className="contact-form-section">
-
-                <h2>
-                    {editingId
-                        ? "Edit Contact"
-                        : "Add New Contact"}
-                </h2>
+            <div className="admin-panel contact-form-section">
+                <div className="admin-panel-header">
+                    <h2>{editingId ? "Edit Contact" : "Add New Contact"}</h2>
+                    {editingId && (
+                        <span className="admin-status-badge draft">Editing</span>
+                    )}
+                </div>
 
                 <form onSubmit={handleSubmit}>
-
                     <div className="contact-form-grid">
-
-                        <div>
-                            <label>Contact Person Name</label>
+                        <div className="admin-field">
+                            <label htmlFor="contact-name">Contact Person Name</label>
                             <input
+                                id="contact-name"
                                 type="text"
                                 value={name}
-                                onChange={(e) =>
-                                    setName(e.target.value)
-                                }
+                                onChange={(e) => setName(e.target.value)}
                                 placeholder="Enter contact name"
                                 required
                             />
                         </div>
 
-                        <div>
-                            <label>Department / Service</label>
+                        <div className="admin-field">
+                            <label htmlFor="contact-service">Department / Service</label>
                             <select
+                                id="contact-service"
                                 value={service}
-                                onChange={(e) =>
-                                    setService(e.target.value)
-                                }
+                                onChange={(e) => setService(e.target.value)}
                                 required
                             >
-                                <option value="">
-                                    Select service
-                                </option>
-                                <option value="Police">
-                                    Police
-                                </option>
-                                <option value="Ambulance">
-                                    Ambulance
-                                </option>
-                                <option value="Fire Service">
-                                    Fire Service
-                                </option>
-                                <option value="Hospital">
-                                    Hospital
-                                </option>
-                                <option value="Village Administration">
-                                    Village Administration
-                                </option>
-                                <option value="Electricity">
-                                    Electricity
-                                </option>
-                                <option value="Other">
-                                    Other
-                                </option>
+                                <option value="">Select service</option>
+                                <option value="Police">Police</option>
+                                <option value="Ambulance">Ambulance</option>
+                                <option value="Fire Service">Fire Service</option>
+                                <option value="Hospital">Hospital</option>
+                                <option value="Village Administration">Village Administration</option>
+                                <option value="Electricity">Electricity</option>
+                                <option value="Other">Other</option>
                             </select>
                         </div>
 
-                        <div>
-                            <label>Mobile Number</label>
+                        <div className="admin-field">
+                            <label htmlFor="contact-phone">Mobile Number</label>
                             <input
+                                id="contact-phone"
                                 type="tel"
                                 value={phone}
-                                onChange={(e) =>
-                                    setPhone(e.target.value)
-                                }
+                                onChange={(e) => setPhone(e.target.value)}
                                 placeholder="Enter 10-digit mobile number"
                                 maxLength="10"
                                 required
                             />
                         </div>
 
-                        <div>
-                            <label>Address</label>
+                        <div className="admin-field">
+                            <label htmlFor="contact-address">Address</label>
                             <input
+                                id="contact-address"
                                 type="text"
                                 value={address}
-                                onChange={(e) =>
-                                    setAddress(e.target.value)
-                                }
+                                onChange={(e) => setAddress(e.target.value)}
                                 placeholder="Enter address"
                                 required
                             />
                         </div>
-
                     </div>
 
                     <div className="contact-form-actions">
-
                         <button
                             type="submit"
+                            className="admin-btn admin-btn-primary"
                             disabled={saving}
                         >
+                            <i
+                                className={`fa-solid ${editingId ? "fa-check" : "fa-plus"}`}
+                                aria-hidden="true"
+                            ></i>
                             {saving
                                 ? "Saving..."
                                 : editingId
@@ -400,113 +381,117 @@ function ContactManagement() {
                         {editingId && (
                             <button
                                 type="button"
+                                className="admin-btn admin-btn-secondary"
                                 onClick={resetForm}
                             >
                                 Cancel
                             </button>
                         )}
-
                     </div>
-
                 </form>
             </div>
 
-            <div className="contact-list-section">
-
-                <h2>
-                    All Contacts ({contacts.length})
-                </h2>
+            <div className="admin-panel contact-list-section">
+                <div className="admin-panel-header">
+                    <h2>All Contacts</h2>
+                    <span className="admin-count-pill">{contacts.length}</span>
+                </div>
 
                 {loading ? (
-                    <p>Loading contacts...</p>
-                ) : contacts.length === 0 ? (
-
-                    <div className="contact-empty">
-                        <i className="fa-solid fa-phone-volume"></i>
-                        <h3>No Contacts Available</h3>
-                        <p>
-                            Add an emergency contact using the form above.
-                        </p>
+                    <div className="admin-empty-state">
+                        <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                        <h3>Loading contacts...</h3>
                     </div>
-
+                ) : contacts.length === 0 ? (
+                    <div className="admin-empty-state">
+                        <i className="fa-solid fa-phone-volume" aria-hidden="true"></i>
+                        <h3>No Contacts Available</h3>
+                        <p>Add an emergency contact using the form above.</p>
+                    </div>
                 ) : (
-
                     <div className="contact-list">
-
                         {contacts.map((contact) => (
-
-                            <div
-                                className="contact-card"
+                            <article
+                                className="admin-contact-card"
                                 key={contact._id}
                             >
-
-                                <div className="contact-card-info">
-
-                                    <h3>{contact.name}</h3>
-
-                                    <p>
-                                        <strong>Service:</strong>{" "}
-                                        {contact.service}
-                                    </p>
-
-                                    <p>
-                                        <strong>Phone:</strong>{" "}
-                                        {contact.phone}
-                                    </p>
-
-                                    <p>
-                                        <strong>Address:</strong>{" "}
-                                        {contact.address}
-                                    </p>
+                                <div className="contact-card-top">
+                                    <div className="contact-card-heading">
+                                        <h3>{contact.name}</h3>
+                                        <span className="contact-service-tag">
+                                            <i className="fa-solid fa-building-shield" aria-hidden="true"></i>
+                                            {contact.service}
+                                        </span>
+                                    </div>
 
                                     <span
-                                        className={`contact-status ${contact.status.toLowerCase()}`}
+                                        className={`admin-status-badge ${(contact.status || "draft").toLowerCase()}`}
                                     >
                                         {contact.status}
                                     </span>
+                                </div>
 
+                                <div className="contact-card-details">
+                                    <a
+                                        href={`tel:${contact.phone}`}
+                                        className="contact-phone-pill"
+                                    >
+                                        <i className="fa-solid fa-phone" aria-hidden="true"></i>
+                                        <span>{contact.phone}</span>
+                                    </a>
+
+                                    <p className="contact-address-line">
+                                        <i className="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                        <span>{contact.address}</span>
+                                    </p>
                                 </div>
 
                                 <div className="contact-card-actions">
-
                                     <button
-                                        onClick={() =>
-                                            handleEdit(contact)
-                                        }
+                                        type="button"
+                                        className="admin-btn admin-btn-secondary admin-btn-sm"
+                                        onClick={() => handleEdit(contact)}
                                     >
+                                        <i className="fa-solid fa-pen" aria-hidden="true"></i>
                                         Edit
                                     </button>
 
                                     <button
-                                        onClick={() =>
-                                            toggleStatus(contact._id)
-                                        }
+                                        type="button"
+                                        className={`admin-btn admin-btn-sm ${
+                                            contact.status === "Published"
+                                                ? "admin-btn-gold"
+                                                : "admin-btn-success-soft"
+                                        }`}
+                                        onClick={() => toggleStatus(contact._id)}
                                     >
+                                        <i
+                                            className={`fa-solid ${
+                                                contact.status === "Published"
+                                                    ? "fa-eye-slash"
+                                                    : "fa-globe"
+                                            }`}
+                                            aria-hidden="true"
+                                        ></i>
                                         {contact.status === "Published"
                                             ? "Unpublish"
                                             : "Publish"}
                                     </button>
 
                                     <button
-                                        onClick={() =>
-                                            handleDelete(contact._id)
-                                        }
+                                        type="button"
+                                        className="admin-btn admin-btn-danger-soft admin-btn-sm"
+                                        onClick={() => handleDelete(contact._id)}
                                     >
+                                        <i className="fa-solid fa-trash" aria-hidden="true"></i>
                                         Delete
                                     </button>
-
                                 </div>
-
-                            </div>
-
+                            </article>
                         ))}
-
                     </div>
-
                 )}
-
             </div>
-
         </section>
     );
 }

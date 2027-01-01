@@ -1,0 +1,12 @@
+{
+  "appId": "in.dattivenkayyapeta.manaoorumanabalam",
+  "appName": "Mana Ooru Mana Balam",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#fbf8ef",
+    "allowMixedContent": false
+  }
+}

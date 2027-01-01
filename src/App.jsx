@@ -17,6 +17,7 @@ import Gallery from "./components/Gallery.jsx";
 // Public pages
 import JobsPage from "./components/JobsPage.jsx";
 import FarmerCorner from "./components/FarmerCorner.jsx";
+import ReportIssue from "./components/ReportIssue.jsx";
 
 // Admin components
 import AdminDashboard from "./Admin/admindashboard.jsx";
@@ -28,6 +29,9 @@ import StudentManagement from "./Admin/pages/StudentManagement.jsx";
 import ContactManagement from "./Admin/pages/ContactManagement.jsx";
 import GalleryManagement from "./Admin/pages/GalleryManagement.jsx";
 import JobsManagement from "./Admin/pages/JobsManagement.jsx";
+import AdminManagement from "./Admin/pages/AdminManagement.jsx";
+import IssuesManagement from "./Admin/pages/IssuesManagement.jsx";
+import PWAUpdatePrompt from "./components/PWAUpdatePrompt.jsx";
 
 import "./App.css";
 
@@ -65,15 +69,33 @@ function ProtectedAdminRoute() {
     );
 }
 
+// Superadmin-only UI route guard (backend enforces true RBAC)
+function SuperAdminRoute() {
+    let adminUser = {};
+    try {
+        adminUser = JSON.parse(sessionStorage.getItem("adminUser") || "{}");
+    } catch {
+        adminUser = {};
+    }
+
+    return adminUser.role === "superadmin" ? (
+        <Outlet />
+    ) : (
+        <Navigate to="/admin" replace />
+    );
+}
+
 // Main app routes
 function App() {
     return (
+        <>
         <Routes>
 
             {/* Public website */}
             <Route path="/" element={<HomePage />} />
             <Route path="/jobs" element={<JobsPage />} />
             <Route path="/farmers" element={<FarmerCorner />} />
+            <Route path="/report-issue" element={<ReportIssue />} />
 
             {/* Admin login */}
             <Route path="/admin/login" element={<AdminLogin />} />
@@ -88,6 +110,10 @@ function App() {
                     <Route path="contacts" element={<ContactManagement />} />
                     <Route path="gallery" element={<GalleryManagement />} />
                     <Route path="jobs" element={<JobsManagement />} />
+                    <Route path="issues" element={<IssuesManagement />} />
+                    <Route element={<SuperAdminRoute />}>
+                        <Route path="admins" element={<AdminManagement />} />
+                    </Route>
                 </Route>
             </Route>
 
@@ -95,6 +121,8 @@ function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
 
         </Routes>
+        <PWAUpdatePrompt />
+        </>
     );
 }
 

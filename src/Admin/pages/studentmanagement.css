@@ -1,151 +1,269 @@
+/* ================================================================
+   STUDENT ACHIEVEMENTS MANAGEMENT
+   Controlled media frames + spacious horizontal card layout.
+================================================================ */
 
-.student-form-section,
-.student-list-section {
-    background: #ffffff;
-    padding: 25px;
-    border-radius: 10px;
-    margin-top: 25px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-}
-
-.student-form-section h2,
-.student-list-section h2 {
-    color: #183b2b;
-    font-size: 20px;
-    margin-bottom: 20px;
-}
-
-.student-form-grid {
+.student-management-page .student-form-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
 }
 
-.student-form-grid label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #333333;
-}
-
-.student-form-grid input,
-.student-form-grid select,
-.student-form-grid textarea {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #d8ded9;
-    border-radius: 6px;
-    font: inherit;
-    outline: none;
-}
-
-.student-form-grid input:focus,
-.student-form-grid select:focus,
-.student-form-grid textarea:focus {
-    border-color: #236b45;
-}
-
-.student-description {
+.student-management-page .student-full-row {
     grid-column: 1 / -1;
 }
 
-.student-form-actions,
-.student-card-actions {
+.student-management-page .student-field-hint {
+    color: var(--adm-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Controlled form photo preview */
+.student-management-page .student-photo-preview-container {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    background: var(--adm-cream);
+    max-width: 420px;
+}
+
+.student-management-page .student-photo-preview-frame {
+    width: 112px;
+    height: 112px;
+    min-width: 112px;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #eef2ec;
+    border: 1px solid var(--adm-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.student-management-page .student-photo-preview {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.student-management-page .student-photo-preview-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.student-management-page .student-photo-preview-meta p {
+    color: var(--adm-slate);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.student-management-page .student-form-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--adm-border);
 }
 
-.student-form-actions button,
-.student-card-actions button {
-    padding: 10px 18px;
-    border: none;
-    border-radius: 5px;
-    background: #236b45;
-    color: white;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.student-card-actions button:last-child {
-    background: #c0392b;
-}
-
-.student-list {
-    display: grid;
-    gap: 15px;
-}
-
-.student-card {
+/* Achievement list & balanced horizontal card */
+.student-management-page .student-list {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.student-management-page .student-card {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
     gap: 20px;
-    padding: 20px;
-    border: 1px solid #e2e8e3;
+    padding: 18px;
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius);
+    min-width: 0;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.student-management-page .student-card:hover {
+    border-color: var(--adm-green-border);
+    box-shadow: var(--adm-shadow-sm);
+}
+
+/* Strictly bounded image container */
+.student-management-page .student-card-media {
+    flex: 0 0 185px;
+    width: 185px;
+    height: 185px;
+    min-width: 185px;
+    max-width: 185px;
     border-radius: 8px;
+    overflow: hidden;
+    background: var(--adm-surface-alt);
+    border: 1px solid var(--adm-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.student-card-info h3 {
-    color: #183b2b;
-    margin-bottom: 8px;
+.student-management-page .student-card-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: var(--adm-surface-alt);
 }
 
-.student-card-info h4 {
-    margin-bottom: 10px;
-    color: #236b45;
-}
-
-.student-card-info p {
-    margin-bottom: 8px;
-    color: #555555;
-}
-
-.student-status {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 5px 12px;
-    border-radius: 20px;
+.student-management-page .student-card-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #8b9a8e;
     font-size: 12px;
+    font-weight: 500;
+}
+
+.student-management-page .student-card-placeholder i {
+    font-size: 36px;
+    color: #b4c3b7;
+}
+
+/* Spacious info & action section */
+.student-management-page .student-card-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.student-management-page .student-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+}
+
+.student-management-page .student-card-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.student-management-page .student-card-heading h3 {
+    color: var(--adm-forest);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.student-management-page .student-card-heading h4 {
+    margin-top: 3px;
+    color: var(--adm-green);
+    font-size: 14px;
     font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
-.student-status.draft {
-    background: #fff1d6;
-    color: #946200;
+.student-management-page .student-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
 }
 
-.student-status.published {
-    background: #dff4e6;
-    color: #176b38;
+.student-management-page .student-card-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--adm-cream);
+    border: 1px solid var(--adm-border);
+    color: var(--adm-slate);
+    font-size: 12px;
+    font-weight: 500;
 }
 
-.student-empty {
-    text-align: center;
-    padding: 45px 15px;
-    color: #777777;
+.student-management-page .student-card-meta i {
+    color: var(--adm-gold);
+    font-size: 11px;
 }
 
-.student-empty i {
-    font-size: 35px;
-    margin-bottom: 12px;
+.student-management-page .student-card-description {
+    color: var(--adm-muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
 }
 
-.student-empty h3 {
-    margin-bottom: 8px;
+.student-management-page .student-card-actions {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--adm-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
 }
 
-@media (max-width: 700px) {
-    .student-form-grid {
+/* Responsive stacking */
+@media (max-width: 720px) {
+    .student-management-page .student-form-grid {
         grid-template-columns: 1fr;
     }
 
-    .student-description {
+    .student-management-page .student-full-row {
         grid-column: auto;
     }
 
-    .student-card {
+    .student-management-page .student-card {
         flex-direction: column;
+        gap: 16px;
+        padding: 15px;
+    }
+
+    .student-management-page .student-card-media {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: 210px;
+    }
+
+    .student-management-page .student-card-top {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 420px) {
+    .student-management-page .student-photo-preview-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .student-management-page .student-card-actions .admin-btn {
+        flex: 1 1 auto;
     }
 }

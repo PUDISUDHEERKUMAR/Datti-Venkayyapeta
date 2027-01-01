@@ -1,159 +1,170 @@
+/* ================================================================
+   GALLERY MANAGEMENT
+================================================================ */
 
-.gallery-form-section,
-.gallery-list-section {
-    background: #ffffff;
-    padding: 25px;
-    border-radius: 10px;
-    margin-top: 25px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-}
-
-.gallery-form-section h2,
-.gallery-list-section h2 {
-    color: #183b2b;
-    font-size: 20px;
-    margin-bottom: 20px;
-}
-
-.gallery-form-grid {
+.gallery-management-page .gallery-form-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
 }
 
-.gallery-form-grid label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #333333;
-}
-
-.gallery-form-grid input,
-.gallery-form-grid textarea {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #d8ded9;
-    border-radius: 6px;
-    font: inherit;
-    outline: none;
-}
-
-.gallery-form-grid input:focus,
-.gallery-form-grid textarea:focus {
-    border-color: #236b45;
-}
-
-.gallery-description {
+.gallery-management-page .gallery-full-row {
     grid-column: 1 / -1;
 }
 
-.gallery-preview {
-    margin-top: 20px;
+.gallery-management-page .gallery-field-hint {
+    color: var(--adm-muted);
+    font-size: 12px;
+    font-weight: 400;
 }
 
-.gallery-preview img {
-    width: 160px;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 8px;
+.gallery-management-page .gallery-preview {
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    background: var(--adm-cream);
+    display: inline-flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 100%;
 }
 
-.gallery-form-actions,
-.gallery-card-actions {
+.gallery-management-page .gallery-preview-frame {
+    width: 240px;
+    max-width: 100%;
+    height: 160px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #eef2ec;
+    border: 1px solid var(--adm-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gallery-management-page .gallery-preview-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.gallery-management-page .gallery-preview-label {
+    color: var(--adm-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.gallery-management-page .gallery-form-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--adm-border);
 }
 
-.gallery-form-actions button,
-.gallery-card-actions button {
-    padding: 9px 15px;
-    border: none;
-    border-radius: 5px;
-    background: #236b45;
-    color: white;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.gallery-card-actions button:last-child {
-    background: #c0392b;
-}
-
-.gallery-admin-grid {
+/* Gallery Grid */
+.gallery-management-page .gallery-admin-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 18px;
 }
 
-.gallery-admin-card {
-    border: 1px solid #e2e8e3;
-    border-radius: 8px;
+.gallery-management-page .gallery-admin-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius);
     overflow: hidden;
-    background: #ffffff;
+    min-width: 0;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.gallery-admin-card > img {
+.gallery-management-page .gallery-admin-card:hover {
+    border-color: var(--adm-green-border);
+    box-shadow: var(--adm-shadow-sm);
+}
+
+.gallery-management-page .gallery-admin-media {
     width: 100%;
-    height: 170px;
+    height: 190px;
+    background: var(--adm-surface-alt);
+    border-bottom: 1px solid var(--adm-border);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.gallery-management-page .gallery-admin-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
+    object-position: center;
 }
 
-.gallery-admin-info {
-    padding: 15px;
+.gallery-management-page .gallery-admin-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 15px 16px;
+    min-width: 0;
 }
 
-.gallery-admin-info h3 {
-    color: #183b2b;
-    margin-bottom: 8px;
+.gallery-management-page .gallery-admin-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
 }
 
-.gallery-admin-info p {
-    color: #555555;
-    font-size: 14px;
+.gallery-management-page .gallery-admin-top h3 {
+    flex: 1;
+    min-width: 0;
+    color: var(--adm-forest);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
 }
 
-.gallery-status {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
+.gallery-management-page .gallery-admin-description {
+    color: var(--adm-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
-.gallery-status.draft {
-    background: #fff1d6;
-    color: #946200;
+.gallery-management-page .gallery-card-actions {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--adm-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
 }
 
-.gallery-status.published {
-    background: #dff4e6;
-    color: #176b38;
-}
-
-.gallery-empty {
-    text-align: center;
-    padding: 45px 15px;
-    color: #777777;
-}
-
-.gallery-empty i {
-    font-size: 35px;
-    margin-bottom: 12px;
-}
-
-.gallery-empty h3 {
-    margin-bottom: 8px;
+.gallery-management-page .gallery-card-actions .admin-btn {
+    flex: 1 1 auto;
+    padding: 0 10px;
 }
 
 @media (max-width: 700px) {
-    .gallery-form-grid {
+    .gallery-management-page .gallery-form-grid {
         grid-template-columns: 1fr;
     }
 
-    .gallery-description {
+    .gallery-management-page .gallery-full-row {
         grid-column: auto;
+    }
+
+    .gallery-management-page .gallery-admin-grid {
+        grid-template-columns: 1fr;
     }
 }

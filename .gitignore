@@ -27,3 +27,12 @@ dist-ssr
 !.env.example
 server/node_modules/
 server/.env
+
+# Android signing & local SDK files (never commit credentials)
+*.jks
+*.keystore
+android/keystore.properties
+android/local.properties
+android/app/build/
+android/build/
+android/.gradle/

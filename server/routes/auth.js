@@ -1,8 +1,8 @@
-
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const Admin = require("../models/Admin");
+const { protectAdmin } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -56,6 +56,7 @@ router.post("/login", async (req, res) => {
             token,
             admin: {
                 id: admin._id,
+                fullName: admin.fullName || admin.username,
                 username: admin.username,
                 role: admin.role
             }
@@ -69,6 +70,20 @@ router.post("/login", async (req, res) => {
             message: "Unable to login"
         });
     }
+});
+
+// Get currently authenticated admin profile (fresh from MongoDB)
+router.get("/me", protectAdmin, (req, res) => {
+    res.status(200).json({
+        success: true,
+        admin: {
+            id: req.admin.id,
+            fullName: req.admin.fullName,
+            username: req.admin.username,
+            role: req.admin.role,
+            isActive: req.admin.isActive
+        }
+    });
 });
 
 module.exports = router;

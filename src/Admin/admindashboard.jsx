@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { cleanOldActivities } from "../utils/activityLogger";
 import "./admindashboard.css";
 
@@ -18,10 +18,10 @@ function readActivities() {
 
 function AdminDashboard() {
     const [dashboardStats, setDashboardStats] = useState([
-        { icon: "fa-newspaper", title: "Total News", count: 0 },
-        { icon: "fa-calendar-days", title: "Upcoming Events", count: 0 },
-        { icon: "fa-graduation-cap", title: "Student Achievements", count: 0 },
-        { icon: "fa-phone-volume", title: "Emergency Contacts", count: 0 }
+        { icon: "fa-newspaper", title: "Total News", count: 0, link: "/admin/news", accent: "green" },
+        { icon: "fa-calendar-days", title: "Upcoming Events", count: 0, link: "/admin/events", accent: "forest" },
+        { icon: "fa-graduation-cap", title: "Student Achievements", count: 0, link: "/admin/students", accent: "gold" },
+        { icon: "fa-phone-volume", title: "Emergency Contacts", count: 0, link: "/admin/contacts", accent: "slate" }
     ]);
 
     const [activities, setActivities] = useState(readActivities);
@@ -86,26 +86,34 @@ function AdminDashboard() {
                     {
                         icon: "fa-newspaper",
                         title: "Total News",
-                        count: news.length
+                        count: news.length,
+                        link: "/admin/news",
+                        accent: "green"
                     },
                     {
                         icon: "fa-calendar-days",
                         title: "Upcoming Events",
-                        count: upcomingEvents.length
+                        count: upcomingEvents.length,
+                        link: "/admin/events",
+                        accent: "forest"
                     },
                     {
                         icon: "fa-graduation-cap",
                         title: "Student Achievements",
                         count: students.filter(
                             (student) => student.status === "Published"
-                        ).length
+                        ).length,
+                        link: "/admin/students",
+                        accent: "gold"
                     },
                     {
                         icon: "fa-phone-volume",
                         title: "Emergency Contacts",
                         count: contacts.filter(
                             (contact) => contact.status === "Published"
-                        ).length
+                        ).length,
+                        link: "/admin/contacts",
+                        accent: "slate"
                     }
                 ]);
             } catch (error) {
@@ -151,43 +159,76 @@ function AdminDashboard() {
         });
     };
 
+    const getActivityIcon = (action = "") => {
+        const lower = action.toLowerCase();
+        if (lower.includes("news")) return "fa-newspaper";
+        if (lower.includes("event")) return "fa-calendar-days";
+        if (lower.includes("student")) return "fa-graduation-cap";
+        if (lower.includes("contact")) return "fa-phone";
+        if (lower.includes("gallery") || lower.includes("photo")) return "fa-images";
+        if (lower.includes("job")) return "fa-briefcase";
+        return "fa-clock";
+    };
+
     return (
-        <section className="admin-content">
-            <div className="admin-welcome">
-                <h1>Dashboard Overview</h1>
-                <p>
-                    Welcome back! Here's what's happening in your village.
-                </p>
+        <section className="admin-content admin-dashboard-page">
+            <div className="admin-page-header">
+                <div className="admin-page-header-text">
+                    <h1>Dashboard Overview</h1>
+                    <p>
+                        Welcome back! Here is a summary of Datti Venkayyapeta updates and recent actions.
+                    </p>
+                </div>
+                <span className="dashboard-date-pill">
+                    <i className="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <span>
+                        {new Date().toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric"
+                        })}
+                    </span>
+                </span>
             </div>
 
             <div className="admin-stats">
                 {dashboardStats.map((stat) => (
-                    <div className="admin-card" key={stat.title}>
-                        <div className="stat-icon">
+                    <Link
+                        to={stat.link}
+                        className={`admin-stat-card accent-${stat.accent}`}
+                        key={stat.title}
+                    >
+                        <div className="stat-icon" aria-hidden="true">
                             <i className={`fa-solid ${stat.icon}`}></i>
                         </div>
 
                         <div className="stat-info">
                             <p>{stat.title}</p>
-                            <h3>{loading ? "..." : stat.count}</h3>
+                            <h3>{loading ? "—" : stat.count}</h3>
                         </div>
-                    </div>
+
+                        <i
+                            className="fa-solid fa-chevron-right stat-arrow"
+                            aria-hidden="true"
+                        ></i>
+                    </Link>
                 ))}
             </div>
 
-            <section className="activity-section">
-                <div className="activity-header">
+            <section className="admin-panel activity-section">
+                <div className="admin-panel-header">
                     <h2>Recent Activity</h2>
-                    <span>Latest Updates</span>
+                    <span className="admin-count-pill">
+                        {activities.length} {activities.length === 1 ? "Update" : "Updates"}
+                    </span>
                 </div>
 
                 {activities.length === 0 ? (
-                    <div className="activity-empty">
-                        <i className="fa-solid fa-clipboard-list"></i>
+                    <div className="admin-empty-state">
+                        <i className="fa-solid fa-clipboard-list" aria-hidden="true"></i>
                         <h3>No Recent Activity</h3>
                         <p>
-                            Activities will appear here when you start
-                            managing village information.
+                            Activities will appear here when you add, edit, publish, or delete village information.
                         </p>
                     </div>
                 ) : (
@@ -197,17 +238,19 @@ function AdminDashboard() {
                                 className="activity-card"
                                 key={activity.id}
                             >
-                                <div className="activity-card-icon">
-                                    <i className="fa-solid fa-clock"></i>
+                                <div className="activity-card-icon" aria-hidden="true">
+                                    <i className={`fa-solid ${getActivityIcon(activity.action)}`}></i>
                                 </div>
 
                                 <div className="activity-card-info">
                                     <h3>{activity.action}</h3>
                                     <p>{activity.details}</p>
-                                    <span>
-                                        {formatDate(activity.timestamp)}
-                                    </span>
                                 </div>
+
+                                <span className="activity-card-time">
+                                    <i className="fa-regular fa-clock" aria-hidden="true"></i>
+                                    {formatDate(activity.timestamp)}
+                                </span>
                             </div>
                         ))}
                     </div>

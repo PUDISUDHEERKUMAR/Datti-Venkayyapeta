@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 require("dotenv").config();
@@ -9,12 +8,23 @@ const createAdmin = async () => {
     try {
         await mongoose.connect(process.env.MONGODB_URI);
 
+        const normalizedUsername = process.env.ADMIN_USERNAME.trim().toLowerCase();
+        const defaultFullName = (process.env.ADMIN_FULL_NAME || "").trim();
+
         const existingAdmin = await Admin.findOne({
-            username: process.env.ADMIN_USERNAME
+            username: normalizedUsername
         });
 
         if (existingAdmin) {
-            console.log("Admin account already exists.");
+            // Safe idempotent backfill: only populate missing fullName without
+            // modifying credentials, role, or active status of existing accounts.
+            if (!existingAdmin.fullName && defaultFullName) {
+                existingAdmin.fullName = defaultFullName;
+                await existingAdmin.save();
+                console.log("Admin account exists; backfilled fullName.");
+            } else {
+                console.log("Admin account already exists.");
+            }
             return;
         }
 
@@ -24,12 +34,14 @@ const createAdmin = async () => {
         );
 
         await Admin.create({
-            username: process.env.ADMIN_USERNAME,
+            fullName: defaultFullName || "Village Super Administrator",
+            username: normalizedUsername,
             password: hashedPassword,
-            role: "superadmin"
+            role: "superadmin",
+            isActive: true
         });
 
-        console.log("Initial admin created successfully.");
+        console.log("Initial superadmin created successfully.");
 
     } catch (error) {
         console.error("Admin creation failed:", error.message);

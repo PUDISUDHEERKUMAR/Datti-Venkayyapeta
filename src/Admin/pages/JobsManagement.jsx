@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import "./JobsManagement.css";
 
@@ -14,6 +13,13 @@ const emptyForm = {
     deadline: "",
     description: "",
     contact: ""
+};
+
+const summaryIcons = {
+    Pending: "fa-hourglass-half",
+    Approved: "fa-circle-check",
+    Rejected: "fa-circle-xmark",
+    "Admin Posted": "fa-bullhorn"
 };
 
 function JobsManagement() {
@@ -81,6 +87,16 @@ function JobsManagement() {
     useEffect(() => {
         loadJobs();
     }, []);
+
+    // Close modal with Escape key
+    useEffect(() => {
+        if (!showForm) return;
+        const onKeyDown = (e) => {
+            if (e.key === "Escape") closeForm();
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [showForm]);
 
     // Filter jobs
     const filteredJobs = useMemo(() => {
@@ -261,190 +277,214 @@ function JobsManagement() {
     };
 
     return (
-        <section className="jobs-admin-page">
-
+        <section className="admin-content jobs-admin-page">
             {/* Header */}
-            <div className="jobs-admin-header">
-                <div>
+            <div className="admin-page-header">
+                <div className="admin-page-header-text">
                     <h1>Jobs & Opportunities</h1>
-                    <p>
-                        Manage village job opportunities and submissions.
-                    </p>
+                    <p>Manage village job opportunities and community submissions.</p>
                 </div>
 
                 <button
-                    className="jobs-add-btn"
+                    type="button"
+                    className="admin-btn admin-btn-primary jobs-add-btn"
                     onClick={openAddForm}
                 >
-                    <i className="fa-solid fa-plus"></i>
-                    Add Job
+                    <i className="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>Add Job</span>
                 </button>
             </div>
 
             {/* Error */}
             {error && (
-                <div className="jobs-error-message" role="alert">
-                    {error}
+                <div className="admin-error-banner" role="alert">
+                    <i className="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                    <span>{error}</span>
                 </div>
             )}
 
             {/* Summary */}
             <div className="jobs-summary">
-                {tabs.map((tab) => (
-                    <div className="jobs-summary-card" key={tab}>
-                        <span>{tab}</span>
-                        <strong>{counts[tab]}</strong>
-                    </div>
-                ))}
-            </div>
-
-            {/* Tabs */}
-            <div className="jobs-tabs">
-                {tabs.map((tab) => (
-                    <button
-                        key={tab}
-                        className={activeTab === tab ? "active" : ""}
-                        onClick={() => setActiveTab(tab)}
-                    >
-                        {tab}
-                        <span>{counts[tab]}</span>
-                    </button>
-                ))}
-            </div>
-
-            {/* Job List */}
-            <div className="jobs-admin-list">
-
-                {loading ? (
-                    <div className="jobs-admin-empty">
-                        <h3>Loading opportunities...</h3>
-                    </div>
-
-                ) : filteredJobs.length === 0 ? (
-                    <div className="jobs-admin-empty">
-                        <i className="fa-solid fa-briefcase"></i>
-                        <h3>No {activeTab} Opportunities</h3>
-                        <p>
-                            Opportunities in this section will appear here.
-                        </p>
-                    </div>
-
-                ) : (
-                    filteredJobs.map((job) => (
-                        <article
-                            className="jobs-admin-card"
-                            key={job._id}
+                {tabs.map((tab) => {
+                    const slug = tab.toLowerCase().replace(/\s+/g, "-");
+                    return (
+                        <button
+                            type="button"
+                            className={`jobs-summary-card accent-${slug} ${
+                                activeTab === tab ? "active" : ""
+                            }`}
+                            key={tab}
+                            onClick={() => setActiveTab(tab)}
                         >
+                            <div className="jobs-summary-icon" aria-hidden="true">
+                                <i className={`fa-solid ${summaryIcons[tab]}`}></i>
+                            </div>
+                            <div className="jobs-summary-meta">
+                                <span>{tab}</span>
+                                <strong>{counts[tab]}</strong>
+                            </div>
+                        </button>
+                    );
+                })}
+            </div>
 
-                            <div className="jobs-card-top">
-                                <div>
-                                    <h3>{job.title}</h3>
-                                    <p>
-                                        {job.company} · {job.location}
-                                    </p>
+            {/* Main List Panel with Status Tabs */}
+            <div className="admin-panel jobs-list-panel">
+                <div className="jobs-tabs" role="tablist" aria-label="Job status filter">
+                    {tabs.map((tab) => (
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTab === tab}
+                            key={tab}
+                            className={activeTab === tab ? "active" : ""}
+                            onClick={() => setActiveTab(tab)}
+                        >
+                            <span>{tab}</span>
+                            <span className="jobs-tab-count">{counts[tab]}</span>
+                        </button>
+                    ))}
+                </div>
+
+                <div className="jobs-admin-list">
+                    {loading ? (
+                        <div className="admin-empty-state">
+                            <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                            <h3>Loading opportunities...</h3>
+                        </div>
+                    ) : filteredJobs.length === 0 ? (
+                        <div className="admin-empty-state">
+                            <i className="fa-solid fa-briefcase" aria-hidden="true"></i>
+                            <h3>No {activeTab} Opportunities</h3>
+                            <p>Opportunities in this section will appear here.</p>
+                        </div>
+                    ) : (
+                        filteredJobs.map((job) => (
+                            <article className="jobs-admin-card" key={job._id}>
+                                <div className="jobs-card-top">
+                                    <div className="jobs-card-heading">
+                                        <h3>{job.title}</h3>
+                                        <p className="jobs-card-company">
+                                            <i className="fa-solid fa-building" aria-hidden="true"></i>
+                                            <span>{job.company}</span>
+                                            <span className="jobs-dot" aria-hidden="true">·</span>
+                                            <i className="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                            <span>{job.location}</span>
+                                        </p>
+                                    </div>
+
+                                    <span
+                                        className={`admin-status-badge ${
+                                            job.source === "Admin"
+                                                ? "published"
+                                                : (job.status || "pending").toLowerCase()
+                                        }`}
+                                    >
+                                        {job.source === "Admin"
+                                            ? "Admin Posted"
+                                            : job.status}
+                                    </span>
                                 </div>
 
-                                <span
-                                    className={`job-status ${(job.status || "").toLowerCase()}`}
-                                >
-                                    {job.source === "Admin"
-                                        ? "Admin Posted"
-                                        : job.status}
-                                </span>
-                            </div>
-
-                            <div className="jobs-card-details">
-
-                                <span>
-                                    <i className="fa-solid fa-clock"></i>
-                                    {job.jobType}
-                                </span>
-
-                                {job.salary && (
+                                <div className="jobs-card-details">
                                     <span>
-                                        <i className="fa-solid fa-indian-rupee-sign"></i>
-                                        {job.salary}
+                                        <i className="fa-regular fa-clock" aria-hidden="true"></i>
+                                        {job.jobType}
                                     </span>
+
+                                    {job.salary && (
+                                        <span>
+                                            <i className="fa-solid fa-indian-rupee-sign" aria-hidden="true"></i>
+                                            {job.salary}
+                                        </span>
+                                    )}
+
+                                    {job.qualification && (
+                                        <span>
+                                            <i className="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                                            {job.qualification}
+                                        </span>
+                                    )}
+
+                                    {job.deadline && (
+                                        <span>
+                                            <i className="fa-regular fa-calendar" aria-hidden="true"></i>
+                                            Deadline: {job.deadline}
+                                        </span>
+                                    )}
+
+                                    {job.contact && (
+                                        <span>
+                                            <i className="fa-solid fa-phone" aria-hidden="true"></i>
+                                            {job.contact}
+                                        </span>
+                                    )}
+                                </div>
+
+                                {job.description && (
+                                    <p className="jobs-card-description">
+                                        {job.description}
+                                    </p>
                                 )}
 
-                                {job.deadline && (
-                                    <span>
-                                        <i className="fa-solid fa-calendar"></i>
-                                        Deadline: {job.deadline}
-                                    </span>
-                                )}
+                                {/* Actions */}
+                                <div className="jobs-card-actions">
+                                    {job.status === "Pending" && (
+                                        <>
+                                            <button
+                                                type="button"
+                                                className="admin-btn admin-btn-success-soft admin-btn-sm"
+                                                onClick={() => updateStatus(job._id, "Approved")}
+                                            >
+                                                <i className="fa-solid fa-check" aria-hidden="true"></i>
+                                                Approve
+                                            </button>
 
-                            </div>
+                                            <button
+                                                type="button"
+                                                className="admin-btn admin-btn-gold admin-btn-sm"
+                                                onClick={() => updateStatus(job._id, "Rejected")}
+                                            >
+                                                <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+                                                Reject
+                                            </button>
+                                        </>
+                                    )}
 
-                            {job.description && (
-                                <p className="jobs-card-description">
-                                    {job.description}
-                                </p>
-                            )}
-
-                            {/* Actions */}
-                            <div className="jobs-card-actions">
-
-                                {job.status === "Pending" && (
-                                    <>
+                                    {job.status === "Rejected" && (
                                         <button
-                                            className="job-approve-btn"
-                                            onClick={() =>
-                                                updateStatus(job._id, "Approved")
-                                            }
+                                            type="button"
+                                            className="admin-btn admin-btn-success-soft admin-btn-sm"
+                                            onClick={() => updateStatus(job._id, "Approved")}
                                         >
-                                            <i className="fa-solid fa-check"></i>
+                                            <i className="fa-solid fa-check" aria-hidden="true"></i>
                                             Approve
                                         </button>
+                                    )}
 
-                                        <button
-                                            className="job-reject-btn"
-                                            onClick={() =>
-                                                updateStatus(job._id, "Rejected")
-                                            }
-                                        >
-                                            <i className="fa-solid fa-xmark"></i>
-                                            Reject
-                                        </button>
-                                    </>
-                                )}
-
-                                {job.status === "Rejected" && (
                                     <button
-                                        className="job-approve-btn"
-                                        onClick={() =>
-                                            updateStatus(job._id, "Approved")
-                                        }
+                                        type="button"
+                                        className="admin-btn admin-btn-secondary admin-btn-sm"
+                                        onClick={() => openEditForm(job)}
                                     >
-                                        <i className="fa-solid fa-check"></i>
-                                        Approve
+                                        <i className="fa-solid fa-pen" aria-hidden="true"></i>
+                                        Edit
                                     </button>
-                                )}
 
-                                <button
-                                    className="job-edit-btn"
-                                    onClick={() => openEditForm(job)}
-                                >
-                                    <i className="fa-solid fa-pen"></i>
-                                    Edit
-                                </button>
-
-                                <button
-                                    className="job-delete-btn"
-                                    onClick={() => deleteJob(job._id)}
-                                    disabled={deletingId === job._id}
-                                >
-                                    <i className="fa-solid fa-trash"></i>
-                                    {deletingId === job._id
-                                        ? "Deleting..."
-                                        : "Delete"}
-                                </button>
-
-                            </div>
-                        </article>
-                    ))
-                )}
-
+                                    <button
+                                        type="button"
+                                        className="admin-btn admin-btn-danger-soft admin-btn-sm"
+                                        onClick={() => deleteJob(job._id)}
+                                        disabled={deletingId === job._id}
+                                    >
+                                        <i className="fa-solid fa-trash" aria-hidden="true"></i>
+                                        {deletingId === job._id ? "Deleting..." : "Delete"}
+                                    </button>
+                                </div>
+                            </article>
+                        ))
+                    )}
+                </div>
             </div>
 
             {/* Add / Edit Modal */}
@@ -452,20 +492,19 @@ function JobsManagement() {
                 <div
                     className="jobs-modal-overlay"
                     onClick={closeForm}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="jobs-modal-title"
                 >
                     <div
                         className="jobs-modal"
                         onClick={(e) => e.stopPropagation()}
                     >
-
                         <div className="jobs-modal-header">
                             <div>
-                                <h2>
-                                    {editingJob
-                                        ? "Edit Opportunity"
-                                        : "Add New Job"}
+                                <h2 id="jobs-modal-title">
+                                    {editingJob ? "Edit Opportunity" : "Add New Job"}
                                 </h2>
-
                                 <p>
                                     {editingJob
                                         ? "Update the opportunity details."
@@ -479,105 +518,128 @@ function JobsManagement() {
                                 onClick={closeForm}
                                 aria-label="Close form"
                             >
-                                <i className="fa-solid fa-xmark"></i>
+                                <i className="fa-solid fa-xmark" aria-hidden="true"></i>
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit}>
+                        <form className="jobs-modal-form" onSubmit={handleSubmit}>
+                            <div className="jobs-modal-body">
+                                <div className="jobs-modal-grid">
+                                    <div className="admin-field jobs-modal-full">
+                                        <label htmlFor="job-title">Job Title *</label>
+                                        <input
+                                            id="job-title"
+                                            name="title"
+                                            value={form.title}
+                                            onChange={handleChange}
+                                            placeholder="Enter job title"
+                                            required
+                                        />
+                                    </div>
 
-                            <label>Job Title *</label>
-                            <input
-                                name="title"
-                                value={form.title}
-                                onChange={handleChange}
-                                placeholder="Enter job title"
-                                required
-                            />
+                                    <div className="admin-field">
+                                        <label htmlFor="job-company">Company / Employer *</label>
+                                        <input
+                                            id="job-company"
+                                            name="company"
+                                            value={form.company}
+                                            onChange={handleChange}
+                                            placeholder="Enter company name"
+                                            required
+                                        />
+                                    </div>
 
-                            <label>Company / Employer *</label>
-                            <input
-                                name="company"
-                                value={form.company}
-                                onChange={handleChange}
-                                placeholder="Enter company name"
-                                required
-                            />
+                                    <div className="admin-field">
+                                        <label htmlFor="job-location">Job Location *</label>
+                                        <input
+                                            id="job-location"
+                                            name="location"
+                                            value={form.location}
+                                            onChange={handleChange}
+                                            placeholder="Enter job location"
+                                            required
+                                        />
+                                    </div>
 
-                            <label>Job Location *</label>
-                            <input
-                                name="location"
-                                value={form.location}
-                                onChange={handleChange}
-                                placeholder="Enter job location"
-                                required
-                            />
+                                    <div className="admin-field">
+                                        <label htmlFor="job-salary">Salary</label>
+                                        <input
+                                            id="job-salary"
+                                            name="salary"
+                                            value={form.salary}
+                                            onChange={handleChange}
+                                            placeholder="e.g. ₹15,000/month"
+                                        />
+                                    </div>
 
-                            <div className="jobs-form-row">
-                                <div>
-                                    <label>Salary</label>
-                                    <input
-                                        name="salary"
-                                        value={form.salary}
-                                        onChange={handleChange}
-                                        placeholder="e.g. ₹15,000/month"
-                                    />
-                                </div>
+                                    <div className="admin-field">
+                                        <label htmlFor="job-type">Job Type</label>
+                                        <select
+                                            id="job-type"
+                                            name="jobType"
+                                            value={form.jobType}
+                                            onChange={handleChange}
+                                        >
+                                            <option>Full Time</option>
+                                            <option>Part Time</option>
+                                            <option>Work From Home</option>
+                                            <option>Internship</option>
+                                            <option>Contract</option>
+                                        </select>
+                                    </div>
 
-                                <div>
-                                    <label>Job Type</label>
-                                    <select
-                                        name="jobType"
-                                        value={form.jobType}
-                                        onChange={handleChange}
-                                    >
-                                        <option>Full Time</option>
-                                        <option>Part Time</option>
-                                        <option>Work From Home</option>
-                                        <option>Internship</option>
-                                        <option>Contract</option>
-                                    </select>
+                                    <div className="admin-field">
+                                        <label htmlFor="job-qualification">Qualification</label>
+                                        <input
+                                            id="job-qualification"
+                                            name="qualification"
+                                            value={form.qualification}
+                                            onChange={handleChange}
+                                            placeholder="Required qualification"
+                                        />
+                                    </div>
+
+                                    <div className="admin-field">
+                                        <label htmlFor="job-deadline">Application Deadline</label>
+                                        <input
+                                            id="job-deadline"
+                                            type="date"
+                                            name="deadline"
+                                            value={form.deadline}
+                                            onChange={handleChange}
+                                        />
+                                    </div>
+
+                                    <div className="admin-field jobs-modal-full">
+                                        <label htmlFor="job-contact">Contact Number</label>
+                                        <input
+                                            id="job-contact"
+                                            type="tel"
+                                            name="contact"
+                                            value={form.contact}
+                                            onChange={handleChange}
+                                            placeholder="Employer contact number"
+                                        />
+                                    </div>
+
+                                    <div className="admin-field jobs-modal-full">
+                                        <label htmlFor="job-description">Job Description</label>
+                                        <textarea
+                                            id="job-description"
+                                            name="description"
+                                            value={form.description}
+                                            onChange={handleChange}
+                                            rows="4"
+                                            placeholder="Enter job description"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
-                            <label>Qualification</label>
-                            <input
-                                name="qualification"
-                                value={form.qualification}
-                                onChange={handleChange}
-                                placeholder="Required qualification"
-                            />
-
-                            <label>Application Deadline</label>
-                            <input
-                                type="date"
-                                name="deadline"
-                                value={form.deadline}
-                                onChange={handleChange}
-                            />
-
-                            <label>Contact Number</label>
-                            <input
-                                type="tel"
-                                name="contact"
-                                value={form.contact}
-                                onChange={handleChange}
-                                placeholder="Employer contact number"
-                            />
-
-                            <label>Job Description</label>
-                            <textarea
-                                name="description"
-                                value={form.description}
-                                onChange={handleChange}
-                                rows="4"
-                                placeholder="Enter job description"
-                            />
-
                             <div className="jobs-modal-actions">
-
                                 <button
                                     type="button"
-                                    className="jobs-cancel-btn"
+                                    className="admin-btn admin-btn-secondary"
                                     onClick={closeForm}
                                 >
                                     Cancel
@@ -585,23 +647,24 @@ function JobsManagement() {
 
                                 <button
                                     type="submit"
-                                    className="jobs-save-btn"
+                                    className="admin-btn admin-btn-primary"
                                     disabled={saving}
                                 >
+                                    <i
+                                        className={`fa-solid ${editingJob ? "fa-check" : "fa-paper-plane"}`}
+                                        aria-hidden="true"
+                                    ></i>
                                     {saving
                                         ? "Saving..."
                                         : editingJob
                                             ? "Save Changes"
                                             : "Publish Job"}
                                 </button>
-
                             </div>
-
                         </form>
                     </div>
                 </div>
             )}
-
         </section>
     );
 }

@@ -88,6 +88,11 @@ function Navbar() {
                 <i className="fa-solid fa-seedling"></i>
                 <Link to="/farmers">Farmer Corner</Link>
             </div>
+
+            <div className="nav-option">
+                <i className="fa-solid fa-circle-exclamation"></i>
+                <Link to="/report-issue">Report Village Issue</Link>
+            </div>
         </nav>
     );
 }

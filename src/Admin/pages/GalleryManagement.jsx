@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { logActivity } from "../../utils/activityLogger";
 import "./gallerymanagement.css";
@@ -137,6 +136,8 @@ function GalleryManagement() {
 
         const fileInput = document.getElementById("gallery-image-input");
         if (fileInput) fileInput.value = "";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     const handleDelete = async (id) => {
@@ -203,24 +204,28 @@ function GalleryManagement() {
     };
 
     return (
-        <section className="admin-content">
-
-            <div className="admin-welcome">
-                <h1>Gallery Management</h1>
-                <p>Manage and showcase photographs of our village.</p>
+        <section className="admin-content gallery-management-page">
+            <div className="admin-page-header">
+                <div className="admin-page-header-text">
+                    <h1>Gallery Management</h1>
+                    <p>Upload, organize, and showcase photographs of our village.</p>
+                </div>
             </div>
 
-            <div className="gallery-form-section">
-
-                <h2>{editingId ? "Edit Photo" : "Upload New Photo"}</h2>
+            <div className="admin-panel gallery-form-section">
+                <div className="admin-panel-header">
+                    <h2>{editingId ? "Edit Photo" : "Upload New Photo"}</h2>
+                    {editingId && (
+                        <span className="admin-status-badge draft">Editing</span>
+                    )}
+                </div>
 
                 <form onSubmit={handleSubmit}>
-
                     <div className="gallery-form-grid">
-
-                        <div>
-                            <label>Photo Title</label>
+                        <div className="admin-field">
+                            <label htmlFor="gallery-title">Photo Title</label>
                             <input
+                                id="gallery-title"
                                 type="text"
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
@@ -229,8 +234,10 @@ function GalleryManagement() {
                             />
                         </div>
 
-                        <div>
-                            <label>Upload Photo</label>
+                        <div className="admin-field">
+                            <label htmlFor="gallery-image-input">
+                                Upload Photo <span className="gallery-field-hint">(max 5 MB)</span>
+                            </label>
                             <input
                                 id="gallery-image-input"
                                 type="file"
@@ -239,26 +246,37 @@ function GalleryManagement() {
                             />
                         </div>
 
-                        <div className="gallery-description">
-                            <label>Description</label>
+                        <div className="admin-field gallery-full-row">
+                            <label htmlFor="gallery-description">Description</label>
                             <textarea
+                                id="gallery-description"
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 placeholder="Enter photo description"
                                 rows="3"
                             />
                         </div>
-
                     </div>
 
                     {image && (
                         <div className="gallery-preview">
-                            <img src={image} alt="Gallery preview" />
+                            <div className="gallery-preview-frame">
+                                <img src={image} alt="Gallery preview" />
+                            </div>
+                            <p className="gallery-preview-label">Selected photo preview</p>
                         </div>
                     )}
 
                     <div className="gallery-form-actions">
-                        <button type="submit" disabled={saving}>
+                        <button
+                            type="submit"
+                            className="admin-btn admin-btn-primary"
+                            disabled={saving}
+                        >
+                            <i
+                                className={`fa-solid ${editingId ? "fa-check" : "fa-upload"}`}
+                                aria-hidden="true"
+                            ></i>
                             {saving
                                 ? "Saving..."
                                 : editingId
@@ -267,74 +285,106 @@ function GalleryManagement() {
                         </button>
 
                         {editingId && (
-                            <button type="button" onClick={resetForm}>
+                            <button
+                                type="button"
+                                className="admin-btn admin-btn-secondary"
+                                onClick={resetForm}
+                            >
                                 Cancel
                             </button>
                         )}
                     </div>
-
                 </form>
             </div>
 
-            <div className="gallery-list-section">
-
-                <h2>All Photos ({photos.length})</h2>
+            <div className="admin-panel gallery-list-section">
+                <div className="admin-panel-header">
+                    <h2>All Photos</h2>
+                    <span className="admin-count-pill">{photos.length}</span>
+                </div>
 
                 {loading ? (
-                    <p>Loading photos...</p>
-                ) : photos.length === 0 ? (
-
-                    <div className="gallery-empty">
-                        <i className="fa-solid fa-images"></i>
-                        <h3>No Photos Available</h3>
-                        <p>Upload a village photo to get started.</p>
+                    <div className="admin-empty-state">
+                        <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                        <h3>Loading photos...</h3>
                     </div>
-
+                ) : photos.length === 0 ? (
+                    <div className="admin-empty-state">
+                        <i className="fa-solid fa-images" aria-hidden="true"></i>
+                        <h3>No Photos Available</h3>
+                        <p>Upload a village photo using the form above to get started.</p>
+                    </div>
                 ) : (
-
                     <div className="gallery-admin-grid">
-
                         {photos.map((photo) => (
-
-                            <div className="gallery-admin-card" key={photo._id}>
-
-                                <img src={photo.imageUrl} alt={photo.title} />
+                            <article className="gallery-admin-card" key={photo._id}>
+                                <div className="gallery-admin-media">
+                                    <img src={photo.imageUrl} alt={photo.title} />
+                                </div>
 
                                 <div className="gallery-admin-info">
-                                    <h3>{photo.title}</h3>
-                                    <p>{photo.description}</p>
+                                    <div className="gallery-admin-top">
+                                        <h3>{photo.title}</h3>
+                                        <span
+                                            className={`admin-status-badge ${(photo.status || "draft").toLowerCase()}`}
+                                        >
+                                            {photo.status}
+                                        </span>
+                                    </div>
 
-                                    <span className={`gallery-status ${photo.status.toLowerCase()}`}>
-                                        {photo.status}
-                                    </span>
+                                    {photo.description && (
+                                        <p className="gallery-admin-description">
+                                            {photo.description}
+                                        </p>
+                                    )}
 
                                     <div className="gallery-card-actions">
-                                        <button onClick={() => handleEdit(photo)}>
+                                        <button
+                                            type="button"
+                                            className="admin-btn admin-btn-secondary admin-btn-sm"
+                                            onClick={() => handleEdit(photo)}
+                                        >
+                                            <i className="fa-solid fa-pen" aria-hidden="true"></i>
                                             Edit
                                         </button>
 
-                                        <button onClick={() => toggleStatus(photo._id)}>
+                                        <button
+                                            type="button"
+                                            className={`admin-btn admin-btn-sm ${
+                                                photo.status === "Published"
+                                                    ? "admin-btn-gold"
+                                                    : "admin-btn-success-soft"
+                                            }`}
+                                            onClick={() => toggleStatus(photo._id)}
+                                        >
+                                            <i
+                                                className={`fa-solid ${
+                                                    photo.status === "Published"
+                                                        ? "fa-eye-slash"
+                                                        : "fa-globe"
+                                                }`}
+                                                aria-hidden="true"
+                                            ></i>
                                             {photo.status === "Published"
                                                 ? "Unpublish"
                                                 : "Publish"}
                                         </button>
 
-                                        <button onClick={() => handleDelete(photo._id)}>
+                                        <button
+                                            type="button"
+                                            className="admin-btn admin-btn-danger-soft admin-btn-sm"
+                                            onClick={() => handleDelete(photo._id)}
+                                        >
+                                            <i className="fa-solid fa-trash" aria-hidden="true"></i>
                                             Delete
                                         </button>
                                     </div>
                                 </div>
-
-                            </div>
-
+                            </article>
                         ))}
-
                     </div>
-
                 )}
-
             </div>
-
         </section>
     );
 }

@@ -1271,3 +1271,108 @@ nav {
         margin-bottom: 15px;
     }
 }
+
+/* HEADER ACTIONS (Install App + Admin Console) */
+
+.header-actions {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-console-link {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 7px;
+    border: 1.5px solid #e2c57f;
+    background: var(--village-cream);
+    color: var(--village-forest);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-console-link i {
+    color: var(--village-gold);
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+
+.admin-console-link:hover {
+    background: var(--village-forest);
+    border-color: var(--village-forest);
+    color: var(--village-white);
+    box-shadow: 0 3px 10px rgba(23, 76, 53, 0.16);
+}
+
+.admin-console-link:hover i {
+    color: #f4d58d;
+}
+
+.admin-console-link:focus-visible {
+    outline: 2px solid var(--village-gold);
+    outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+    header .logo {
+        flex: 0 1 280px;
+    }
+
+    header .search {
+        flex: 1 1 220px;
+    }
+}
+
+@media (max-width: 900px) {
+    .admin-console-link {
+        min-height: 36px;
+        padding: 0 12px;
+        font-size: 12px;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 768px) {
+    header {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    header .logo {
+        flex: 0 1 220px;
+    }
+
+    .header-actions {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    header .logo {
+        flex: none;
+    }
+
+    .header-actions {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .admin-console-link {
+        flex: 1;
+        min-height: 38px;
+        font-size: 12.5px;
+    }
+}

@@ -92,6 +92,8 @@ function Footer() {
                     </a>
 
                     <Link to="/farmers">Farmer Corner</Link>
+
+                    <Link to="/report-issue">Report Village Issue</Link>
                 </div>
 
                 <div className="footer-contact">

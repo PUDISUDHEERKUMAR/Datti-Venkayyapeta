@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { logActivity } from "../../utils/activityLogger";
 import "./eventsmanagement.css";
@@ -198,22 +197,35 @@ function EventsManagement() {
     }
 
     return (
-        <section className="admin-content">
-
-            <div className="admin-welcome">
-                <h1>Events Management</h1>
-                <p>Add and manage village events and celebrations.</p>
+        <section className="admin-content events-management-page">
+            <div className="admin-page-header">
+                <div className="admin-page-header-text">
+                    <h1>Events Management</h1>
+                    <p>Add and manage village events, schedules, and celebrations.</p>
+                </div>
             </div>
 
-            <div className="event-form-section">
-                <h2>{editingId ? "Edit Event" : "Add New Event"}</h2>
+            {error && (
+                <div className="admin-error-banner" role="alert">
+                    <i className="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                    <span>{error}</span>
+                </div>
+            )}
+
+            <div className="admin-panel event-form-section">
+                <div className="admin-panel-header">
+                    <h2>{editingId ? "Edit Event" : "Add New Event"}</h2>
+                    {editingId && (
+                        <span className="admin-status-badge draft">Editing</span>
+                    )}
+                </div>
 
                 <form onSubmit={handleSubmit}>
                     <div className="event-form-grid">
-
-                        <div>
-                            <label>Event Title</label>
+                        <div className="admin-field">
+                            <label htmlFor="event-title">Event Title</label>
                             <input
+                                id="event-title"
                                 type="text"
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
@@ -222,29 +234,10 @@ function EventsManagement() {
                             />
                         </div>
 
-                        <div>
-                            <label>Event Date</label>
+                        <div className="admin-field">
+                            <label htmlFor="event-location">Event Location</label>
                             <input
-                                type="date"
-                                value={date}
-                                onChange={(e) => setDate(e.target.value)}
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label>Event Time</label>
-                            <input
-                                type="time"
-                                value={time}
-                                onChange={(e) => setTime(e.target.value)}
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label>Event Location</label>
-                            <input
+                                id="event-location"
                                 type="text"
                                 value={location}
                                 onChange={(e) => setLocation(e.target.value)}
@@ -253,9 +246,32 @@ function EventsManagement() {
                             />
                         </div>
 
-                        <div className="event-description">
-                            <label>Event Description</label>
+                        <div className="admin-field">
+                            <label htmlFor="event-date">Event Date</label>
+                            <input
+                                id="event-date"
+                                type="date"
+                                value={date}
+                                onChange={(e) => setDate(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="admin-field">
+                            <label htmlFor="event-time">Event Time</label>
+                            <input
+                                id="event-time"
+                                type="time"
+                                value={time}
+                                onChange={(e) => setTime(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="admin-field event-full-row">
+                            <label htmlFor="event-description">Event Description</label>
                             <textarea
+                                id="event-description"
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 placeholder="Enter event details"
@@ -263,16 +279,23 @@ function EventsManagement() {
                                 required
                             />
                         </div>
-
                     </div>
 
                     <div className="event-form-actions">
-                        <button type="submit">
+                        <button type="submit" className="admin-btn admin-btn-primary">
+                            <i
+                                className={`fa-solid ${editingId ? "fa-check" : "fa-plus"}`}
+                                aria-hidden="true"
+                            ></i>
                             {editingId ? "Update Event" : "Add Event"}
                         </button>
 
                         {editingId && (
-                            <button type="button" onClick={resetForm}>
+                            <button
+                                type="button"
+                                className="admin-btn admin-btn-secondary"
+                                onClick={resetForm}
+                            >
                                 Cancel
                             </button>
                         )}
@@ -280,58 +303,101 @@ function EventsManagement() {
                 </form>
             </div>
 
-            <div className="event-list-section">
-                <h2>All Events ({events.length})</h2>
+            <div className="admin-panel event-list-section">
+                <div className="admin-panel-header">
+                    <h2>All Events</h2>
+                    <span className="admin-count-pill">{events.length}</span>
+                </div>
 
                 {loading ? (
-                    <p>Loading events...</p>
-                ) : error ? (
-                    <p>{error}</p>
+                    <div className="admin-empty-state">
+                        <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                        <h3>Loading events...</h3>
+                    </div>
                 ) : events.length === 0 ? (
-                    <div className="event-empty">
-                        <i className="fa-solid fa-calendar-days"></i>
+                    <div className="admin-empty-state">
+                        <i className="fa-solid fa-calendar-days" aria-hidden="true"></i>
                         <h3>No Events Available</h3>
                         <p>Add an event using the form above.</p>
                     </div>
                 ) : (
                     <div className="event-list">
                         {events.map((event) => (
-                            <div className="event-card" key={event._id}>
-
-                                <div className="event-card-info">
+                            <article className="admin-event-card" key={event._id}>
+                                <div className="event-card-top">
                                     <h3>{event.title}</h3>
-                                    <p><strong>Date:</strong> {event.date}</p>
-                                    <p><strong>Time:</strong> {event.time}</p>
-                                    <p><strong>Location:</strong> {event.location}</p>
-                                    <p>{event.description}</p>
-
-                                    <span className={`event-status ${event.status.toLowerCase()}`}>
+                                    <span
+                                        className={`admin-status-badge ${(event.status || "draft").toLowerCase()}`}
+                                    >
                                         {event.status}
                                     </span>
                                 </div>
 
+                                <div className="event-card-meta">
+                                    <span>
+                                        <i className="fa-regular fa-calendar" aria-hidden="true"></i>
+                                        {event.date}
+                                    </span>
+                                    <span>
+                                        <i className="fa-regular fa-clock" aria-hidden="true"></i>
+                                        {event.time}
+                                    </span>
+                                    <span>
+                                        <i className="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                        {event.location}
+                                    </span>
+                                </div>
+
+                                <p className="event-card-description">
+                                    {event.description}
+                                </p>
+
                                 <div className="event-card-actions">
-                                    <button onClick={() => handleEdit(event)}>
+                                    <button
+                                        type="button"
+                                        className="admin-btn admin-btn-secondary admin-btn-sm"
+                                        onClick={() => handleEdit(event)}
+                                    >
+                                        <i className="fa-solid fa-pen" aria-hidden="true"></i>
                                         Edit
                                     </button>
 
-                                    <button onClick={() => toggleStatus(event._id)}>
+                                    <button
+                                        type="button"
+                                        className={`admin-btn admin-btn-sm ${
+                                            event.status === "Published"
+                                                ? "admin-btn-gold"
+                                                : "admin-btn-success-soft"
+                                        }`}
+                                        onClick={() => toggleStatus(event._id)}
+                                    >
+                                        <i
+                                            className={`fa-solid ${
+                                                event.status === "Published"
+                                                    ? "fa-eye-slash"
+                                                    : "fa-globe"
+                                            }`}
+                                            aria-hidden="true"
+                                        ></i>
                                         {event.status === "Published"
                                             ? "Unpublish"
                                             : "Publish"}
                                     </button>
 
-                                    <button onClick={() => handleDelete(event._id)}>
+                                    <button
+                                        type="button"
+                                        className="admin-btn admin-btn-danger-soft admin-btn-sm"
+                                        onClick={() => handleDelete(event._id)}
+                                    >
+                                        <i className="fa-solid fa-trash" aria-hidden="true"></i>
                                         Delete
                                     </button>
                                 </div>
-
-                            </div>
+                            </article>
                         ))}
                     </div>
                 )}
             </div>
-
         </section>
     );
 }

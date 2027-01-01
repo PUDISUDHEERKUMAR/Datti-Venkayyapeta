@@ -10,12 +10,14 @@ const getMarketPrices = require("./market");
 
 // Import routers
 const authRouter = require("./routes/auth");
+const adminManagementRouter = require("./routes/admins");
 const jobsRouter = require("./routes/jobs");
 const villageNewsRouter = require("./routes/villageNews");
 const eventsRouter = require("./routes/events");
 const galleryRouter = require("./routes/gallery");
 const studentRoutes = require("./routes/students");
 const contactRoutes = require("./routes/contacts");
+const issueRoutes = require("./routes/issues");
 
 console.log("Jobs router imported successfully");
 
@@ -28,12 +30,14 @@ app.use(express.json());
 
 // Register routes
 app.use("/api/auth", authRouter);
+app.use("/api/admins", adminManagementRouter);
 app.use("/api/jobs", jobsRouter);
 app.use("/api/village-news", villageNewsRouter);
 app.use("/api/events", eventsRouter);
 app.use("/api/gallery", galleryRouter);
 app.use("/api/students", studentRoutes);
 app.use("/api/contacts", contactRoutes);
+app.use("/api/issues", issueRoutes);
 
 console.log("Jobs API registered at /api/jobs");
 

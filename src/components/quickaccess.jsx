@@ -22,6 +22,11 @@ const services = [
         icon: "fa-calendar-days",
         title: "Village Events",
         link: "/#upcoming-events"
+    },
+    {
+        icon: "fa-circle-exclamation",
+        title: "Report Village Issue",
+        link: "/report-issue"
     }
 ];
 
